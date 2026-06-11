@@ -1,12 +1,16 @@
-"""GmailCredential ORM — Phase 15 EMAIL-01, EMAIL-03.
+"""GmailCredential ORM — Phase 15 EMAIL-01, EMAIL-03; multi-provider (0041).
 
-Per D-07: refresh_token stored as Fernet-encrypted bytes via
-app.compliance.utils.pii_encryption (INFRA-06). Access tokens are never
-persisted — derived on demand and cached in Redis with TTL=expires_in-60s.
+Per D-07: refresh_token_enc stores the provider secret Fernet-encrypted via
+app.compliance.utils.pii_encryption (INFRA-06): a Google/Microsoft refresh
+token for OAuth providers, the app password for IMAP. Access tokens are
+never persisted — derived on demand and cached in Redis.
 
-Per D-09: composite UNIQUE on (user_id, client_id) enforces single Gmail
-per user-client pair. CAs managing multiple clients connect a different
-Gmail per client.
+Per D-09: composite UNIQUE on (user_id, client_id) enforces a single
+connected mailbox per user-client pair.
+
+NAMING DEBT: class/table keep the Gmail name despite holding IMAP and
+Microsoft Graph rows — renaming the table would churn the RLS policy set
+(see migration 0041 docstring).
 """
 from __future__ import annotations
 
@@ -34,6 +38,10 @@ class GmailCredential(Base):
     STATUS_REVOKED = "revoked"
     STATUS_DISABLED = "disabled"
 
+    PROVIDER_GMAIL = "gmail"
+    PROVIDER_IMAP = "imap"
+    PROVIDER_MICROSOFT_GRAPH = "microsoft_graph"
+
     id = Column(Integer, primary_key=True, autoincrement=True)
     client_id = Column(
         Integer,
@@ -47,7 +55,16 @@ class GmailCredential(Base):
         nullable=False,
         index=True,
     )
+    provider = Column(
+        String(16),
+        nullable=False,
+        server_default="gmail",
+    )
     google_account_email = Column(String(254), nullable=True)
+    email_address = Column(String(255), nullable=True)
+    imap_host = Column(String(255), nullable=True)
+    imap_port = Column(Integer, nullable=True)
+    imap_username = Column(String(255), nullable=True)
     refresh_token_enc = Column(LargeBinary, nullable=False)
     scopes = Column(Text, nullable=True)
     status = Column(
@@ -55,7 +72,11 @@ class GmailCredential(Base):
         nullable=False,
         server_default="active",
     )
+    # Back-compat read-only anchor; new code writes sync_cursor only (0041).
     last_history_id = Column(String(64), nullable=True)
+    # Opaque provider cursor: Gmail historyId / IMAP "uidvalidity:lastuid" /
+    # Graph deltaLink.
+    sync_cursor = Column(String(255), nullable=True)
     cadence_minutes = Column(
         Integer,
         nullable=False,
@@ -83,6 +104,10 @@ class GmailCredential(Base):
         CheckConstraint(
             "status IN ('active','revoked','disabled')",
             name="ck_gmail_credentials_status",
+        ),
+        CheckConstraint(
+            "provider IN ('gmail','imap','microsoft_graph')",
+            name="ck_gmail_credentials_provider",
         ),
         CheckConstraint(
             "cadence_minutes BETWEEN 5 AND 1440",
