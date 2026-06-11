@@ -9,7 +9,8 @@ const config: Config = {
     theme: {
         extend: {
             fontFamily: {
-                sans: ["var(--font-plex-sans)", "IBM Plex Sans", "system-ui", "-apple-system", "sans-serif"],
+                sans: ["var(--font-sans)", "Instrument Sans", "system-ui", "-apple-system", "sans-serif"],
+                display: ["var(--font-display)", "Newsreader", "Georgia", "serif"],
                 mono: ["var(--font-plex-mono)", "IBM Plex Mono", "ui-monospace", "monospace"],
             },
         },

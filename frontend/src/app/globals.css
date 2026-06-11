@@ -3,18 +3,17 @@
 @tailwind utilities;
 
 /*
- * TaxSync — Enterprise design system (v2)
+ * TaxSync — "Ledger Ink" design system (v3)
  *
- * Goals:
- *   1. Default to a clean enterprise LIGHT palette (Linear / Notion business
- *      / Stripe dashboard inspired). Dark theme available as an opt-in via
- *      `data-theme="dark"` on the <html> element.
- *   2. Bumped sizing scale — base body 14px (was 13), heading +1 tier.
- *   3. Subtle, role-based color usage (success/warning/danger/info) tinted
- *      pills and tinted left edges on metric cards.
+ * The institutional confidence of a well-kept ledger: warm paper, green ink,
+ * precise numerals. Light-first; dark mode is a warm-charcoal sibling
+ * (opt-in via data-theme="dark" on <html>).
  *
- * Typography: IBM Plex Sans (body) + IBM Plex Mono (numerics) — kept.
- * Motion: 150–200ms transitions, prefers-reduced-motion respected.
+ * All values OKLCH. Neutrals are tinted toward the paper hue (85) and text
+ * toward the ink hue (168) — never pure black or white. See /DESIGN.md for
+ * usage rules and banned patterns.
+ *
+ * Typography: Newsreader (display) · Instrument Sans (UI) · IBM Plex Mono (numerics).
  */
 
 /* ───────────────────────────────────────────────────────────
@@ -22,85 +21,86 @@
  * ─────────────────────────────────────────────────────────── */
 :root,
 :root[data-theme="light"] {
-    /* Surfaces — graduated soft-white → card white → hover */
-    --bg-page: #fafafa;          /* never pure white — softer on eyes */
-    --bg-surface: #ffffff;
-    --bg-elevated: #ffffff;
-    --bg-hover: #f4f4f5;
-    --bg-muted: #f5f5f7;
+    /* Surfaces — warm paper, graduated */
+    --bg-page: oklch(0.972 0.006 85);
+    --bg-surface: oklch(0.988 0.004 85);
+    --bg-elevated: oklch(0.995 0.003 85);
+    --bg-hover: oklch(0.952 0.008 85);
+    --bg-muted: oklch(0.961 0.007 85);
 
     /* Borders — three weights */
-    --border-subtle: #f1f1f3;
-    --border-default: #e4e4e7;
-    --border-emphasis: #d4d4d8;
+    --border-subtle: oklch(0.93 0.008 85);
+    --border-default: oklch(0.895 0.01 85);
+    --border-emphasis: oklch(0.845 0.012 85);
 
-    /* Typography — strong contrast pyramid on light */
-    --text-primary: #09090b;
-    --text-secondary: #18181b;
-    --text-muted: #52525b;
-    --text-subtle: #71717a;
-    --text-disabled: #a1a1aa;
+    /* Typography — warm ink pyramid, tinted toward the brand hue */
+    --text-primary: oklch(0.245 0.018 168);
+    --text-secondary: oklch(0.33 0.016 168);
+    --text-muted: oklch(0.46 0.015 168);
+    --text-subtle: oklch(0.55 0.012 168);
+    --text-disabled: oklch(0.68 0.008 168);
 
-    /* Brand accent — deeper blue for AA on white */
-    --accent: #2563eb;
-    --accent-strong: #1d4ed8;
-    --accent-soft: rgba(37, 99, 235, 0.08);
-    --accent-edge: rgba(37, 99, 235, 0.25);
+    /* Brand accent — deep emerald ink (AA on paper surfaces) */
+    --accent: oklch(0.49 0.105 172);
+    --accent-strong: oklch(0.42 0.105 172);
+    --accent-soft: oklch(0.49 0.105 172 / 0.09);
+    --accent-edge: oklch(0.49 0.105 172 / 0.28);
+    --accent-contrast: oklch(0.985 0.005 85);
 
-    /* Semantic — calibrated for legibility on light backgrounds */
-    --success: #047857;
-    --success-soft: rgba(4, 120, 87, 0.08);
-    --warning: #b45309;
-    --warning-soft: rgba(180, 83, 9, 0.08);
-    --danger: #b91c1c;
-    --danger-soft: rgba(185, 28, 28, 0.08);
-    --info: #0e7490;
-    --info-soft: rgba(14, 116, 144, 0.08);
+    /* Semantic — danger is burnt sienna, reserved for risk/overdue */
+    --success: oklch(0.5 0.1 148);
+    --success-soft: oklch(0.5 0.1 148 / 0.1);
+    --warning: oklch(0.55 0.12 70);
+    --warning-soft: oklch(0.55 0.12 70 / 0.11);
+    --danger: oklch(0.5 0.16 32);
+    --danger-soft: oklch(0.5 0.16 32 / 0.1);
+    --info: oklch(0.5 0.085 245);
+    --info-soft: oklch(0.5 0.085 245 / 0.1);
 
-    /* Soft elevation — bordered, NOT shadow-heavy */
-    --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-    --shadow-md: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-    --shadow-lg: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px 0 rgba(15, 23, 42, 0.04);
+    /* Soft elevation — bordered, not shadow-heavy */
+    --shadow-sm: 0 1px 2px 0 oklch(0.3 0.02 110 / 0.05);
+    --shadow-md: 0 1px 3px 0 oklch(0.3 0.02 110 / 0.07), 0 1px 2px 0 oklch(0.3 0.02 110 / 0.05);
+    --shadow-lg: 0 4px 14px -2px oklch(0.3 0.02 110 / 0.1), 0 2px 4px 0 oklch(0.3 0.02 110 / 0.05);
 }
 
 /* ───────────────────────────────────────────────────────────
- * DARK THEME — opt-in via data-theme="dark"
- * (Original Compliance Noir palette preserved.)
+ * DARK THEME — "ledger at night": warm charcoal, never blue-black
  * ─────────────────────────────────────────────────────────── */
 :root[data-theme="dark"] {
-    --bg-page: #09090b;
-    --bg-surface: #0c0c0f;
-    --bg-elevated: #111113;
-    --bg-hover: #18181b;
-    --bg-muted: #111113;
+    --bg-page: oklch(0.17 0.008 85);
+    --bg-surface: oklch(0.195 0.009 85);
+    --bg-elevated: oklch(0.225 0.01 85);
+    --bg-hover: oklch(0.25 0.011 85);
+    --bg-muted: oklch(0.21 0.009 85);
 
-    --border-subtle: #1a1a1d;
-    --border-default: #1f1f23;
-    --border-emphasis: #27272a;
+    --border-subtle: oklch(0.265 0.011 85);
+    --border-default: oklch(0.3 0.012 85);
+    --border-emphasis: oklch(0.35 0.013 85);
 
-    --text-primary: #fafafa;
-    --text-secondary: #d4d4d8;
-    --text-muted: #a1a1aa;
-    --text-subtle: #71717a;
-    --text-disabled: #52525b;
+    --text-primary: oklch(0.93 0.01 85);
+    --text-secondary: oklch(0.84 0.012 85);
+    --text-muted: oklch(0.7 0.012 85);
+    --text-subtle: oklch(0.58 0.012 85);
+    --text-disabled: oklch(0.46 0.01 85);
 
-    --accent: #3b82f6;
-    --accent-strong: #2563eb;
-    --accent-soft: rgba(59, 130, 246, 0.1);
-    --accent-edge: rgba(59, 130, 246, 0.4);
+    --accent: oklch(0.8 0.12 168);
+    --accent-strong: oklch(0.86 0.12 168);
+    --accent-soft: oklch(0.8 0.12 168 / 0.13);
+    --accent-edge: oklch(0.8 0.12 168 / 0.4);
+    --accent-contrast: oklch(0.17 0.02 168);
 
-    --success: #10b981;
-    --success-soft: rgba(16, 185, 129, 0.12);
-    --warning: #f59e0b;
-    --warning-soft: rgba(245, 158, 11, 0.12);
-    --danger: #ef4444;
-    --danger-soft: rgba(239, 68, 68, 0.12);
-    --info: #06b6d4;
-    --info-soft: rgba(6, 182, 212, 0.12);
+    --success: oklch(0.78 0.13 150);
+    --success-soft: oklch(0.78 0.13 150 / 0.14);
+    --warning: oklch(0.8 0.13 75);
+    --warning-soft: oklch(0.8 0.13 75 / 0.14);
+    --danger: oklch(0.72 0.16 30);
+    --danger-soft: oklch(0.72 0.16 30 / 0.14);
+    --info: oklch(0.75 0.09 240);
+    --info-soft: oklch(0.75 0.09 240 / 0.14);
 
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+    --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.35);
+    --shadow-md: 0 1px 3px 0 oklch(0 0 0 / 0.45);
+    --shadow-lg: 0 4px 14px -2px oklch(0 0 0 / 0.55);
 }
 
 * {
@@ -110,24 +110,27 @@
 }
 
 html, body {
-    font-family: var(--font-plex-sans), 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans), 'Instrument Sans', system-ui, -apple-system, sans-serif;
     background: var(--bg-page);
     color: var(--text-primary);
     min-height: 100vh;
-    /* Bumped from 13px → 14px — addresses stakeholder feedback that elements
-     * "appear too small at 100% scaling". */
     font-size: 14px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "ss02", "ss03", "cv02";
     letter-spacing: -0.005em;
 }
 
-/* Headings tighten leading & weight — used by Tailwind utility classes. */
 h1, h2, h3, h4, h5, h6 {
-    line-height: 1.3;
+    line-height: 1.25;
     color: var(--text-primary);
+}
+
+/* Display register — page titles, landing headlines, report headers */
+.font-display {
+    font-family: var(--font-display), 'Newsreader', Georgia, serif;
+    letter-spacing: -0.015em;
+    font-weight: 500;
 }
 
 /* Numeric / monospace */
@@ -157,21 +160,6 @@ h1, h2, h3, h4, h5, h6 {
     outline-offset: 2px;
 }
 
-/* ───────────────────────────────────────────────────────────
- * Atmosphere — ambient gradients only on the dark theme.
- * Light theme stays clean — no noise/grain (enterprise convention).
- * ─────────────────────────────────────────────────────────── */
-:root[data-theme="dark"] body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background:
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.04), transparent 70%),
-        radial-gradient(ellipse 50% 40% at 80% 110%, rgba(16, 185, 129, 0.025), transparent 70%);
-}
-
 body > * { position: relative; z-index: 1; }
 
 /* ───────────────────────────────────────────────────────────
@@ -182,7 +170,7 @@ body > * { position: relative; z-index: 1; }
 .surface-card {
     background: var(--bg-elevated);
     border: 1px solid var(--border-default);
-    border-radius: 10px;
+    border-radius: 12px;
     box-shadow: var(--shadow-sm);
     transition: border-color 200ms ease, box-shadow 200ms ease;
 }
@@ -191,53 +179,14 @@ body > * { position: relative; z-index: 1; }
     box-shadow: var(--shadow-md);
 }
 
-/* Top-edge accent strip on metric cards — color comes from inline `style.color` */
-.stat-strip {
-    position: relative;
-    overflow: hidden;
-}
-.stat-strip::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3px;
-    background: currentColor;
-    opacity: 0.85;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-}
-
-/* Left-edge variant — for activity rows / compliance card stripes */
-.stat-stripe-left {
-    position: relative;
-}
-.stat-stripe-left::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: currentColor;
-    border-top-left-radius: 10px;
-    border-bottom-left-radius: 10px;
-}
-
-/* List row — refined hover with subtle background */
+/* List row — quiet hover, no accent bar (side-stripes are banned, DESIGN.md) */
 .list-row {
     position: relative;
     transition: background-color 150ms ease;
 }
 .list-row:hover { background: var(--bg-hover); }
-.list-row:hover::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 2px;
-    background: var(--accent);
-}
 
-/* Microtype — uppercase labels in sidebar groups, stat card labels */
+/* Microtype — uppercase labels in sidebar groups, table headers */
 .microtype {
     text-transform: uppercase;
     font-size: 11px;
@@ -246,7 +195,7 @@ body > * { position: relative; z-index: 1; }
     color: var(--text-muted);
 }
 
-/* Quick-action tiles on dashboard — brand-tinted backgrounds */
+/* Quick-action tiles — bordered, lift on hover */
 .tile {
     border-radius: 12px;
     border: 1px solid var(--border-default);
@@ -259,7 +208,7 @@ body > * { position: relative; z-index: 1; }
     transform: translateY(-1px);
 }
 
-/* Pill — semantic colored pill, used for status / risk tier indicators */
+/* Pill — semantic colored pill for status / risk tier indicators */
 .pill {
     display: inline-flex;
     align-items: center;
@@ -272,7 +221,7 @@ body > * { position: relative; z-index: 1; }
     border: 1px solid transparent;
 }
 
-/* Dropzone leftover — re-tint for both themes */
+/* Dropzone active state */
 .dropzone-active {
     border-color: var(--success) !important;
     background: var(--success-soft) !important;
@@ -284,7 +233,7 @@ body > * { position: relative; z-index: 1; }
     min-height: 24px;
 }
 
-/* AI chat drawer typing-indicator dots — three staggered pulses. */
+/* AI chat typing-indicator dots — three staggered pulses */
 @keyframes ai-typing {
     0%, 60%, 100% {
         opacity: 0.25;
@@ -294,6 +243,15 @@ body > * { position: relative; z-index: 1; }
         opacity: 1;
         transform: translateY(-2px);
     }
+}
+
+/* Page entrance — one orchestrated reveal per page (apply to the page root) */
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.rise-in {
+    animation: rise-in 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ───────────────────────────────────────────────────────────

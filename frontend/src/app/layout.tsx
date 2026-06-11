@@ -1,19 +1,27 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Instrument_Sans, Newsreader, IBM_Plex_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider, THEME_BOOTSTRAP_SCRIPT } from "@/context/ThemeContext";
 import "./globals.css";
 
-// Compliance Noir — IBM Plex pairing
-// Plex Sans: humanist grotesque with institutional gravitas (Big-4-grade)
-// Plex Mono: precision tabular numerics for risk scores, penalty amounts,
-// confidence percentages, and date ranges throughout the dashboard.
-const plexSans = IBM_Plex_Sans({
+// Ledger Ink pairing (see /DESIGN.md)
+// Instrument Sans: crisp UI workhorse for dense compliance data.
+// Newsreader: display serif with registrar gravitas — page titles and landing.
+// Plex Mono: precision tabular numerics for amounts, GSTINs, deadlines.
+const instrumentSans = Instrument_Sans({
     subsets: ["latin"],
-    weight: ["300", "400", "500", "600", "700"],
+    weight: ["400", "500", "600", "700"],
     display: "swap",
-    variable: "--font-plex-sans",
+    variable: "--font-sans",
+});
+
+const newsreader = Newsreader({
+    subsets: ["latin"],
+    weight: ["400", "500", "600", "700"],
+    style: ["normal", "italic"],
+    display: "swap",
+    variable: "--font-display",
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -33,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
+        <html lang="en" className={`${instrumentSans.variable} ${newsreader.variable} ${plexMono.variable}`}>
             <head>
                 {/* Sync theme bootstrap — runs before paint to apply the
                     persisted (or default Light) theme to <html>. Static
@@ -43,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }}
                 />
             </head>
-            <body className={plexSans.className}>
+            <body className={instrumentSans.className}>
                 <ThemeProvider>
                     <AuthProvider>
                         {children}
