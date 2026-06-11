@@ -34,8 +34,18 @@ class ConnectionManager:
         self._pubsub_task: Optional[asyncio.Task] = None
         self._lock = asyncio.Lock()
 
-    async def connect(self, websocket, *, client_id: int, user_id: int) -> None:
-        await websocket.accept()
+    async def connect(
+        self,
+        websocket,
+        *,
+        client_id: int,
+        user_id: int,
+        subprotocol: Optional[str] = None,
+    ) -> None:
+        # When the client authenticated via Sec-WebSocket-Protocol (subprotocols
+        # ["bearer", "<jwt>"]) the server must select and echo "bearer" in the
+        # handshake or browsers abort the connection.
+        await websocket.accept(subprotocol=subprotocol)
         async with self._lock:
             self._connections.setdefault(client_id, set()).add((user_id, websocket))
         # Start the pub/sub listener on first connect

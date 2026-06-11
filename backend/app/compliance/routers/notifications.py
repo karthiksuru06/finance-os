@@ -1,8 +1,11 @@
 """Phase 11 WebSocket notifications endpoint.
 
-Auth: client passes JWT via initial query string `?token=...`. Server
-decodes, looks up user, verifies they have an active ClientMembership
-for the requested client_id (passed as `?client_id=...`).
+Auth: client passes the JWT either via the Sec-WebSocket-Protocol header
+(subprotocols ["bearer", "<jwt>"] — preferred; the server selects and
+echoes "bearer" in the handshake) or via initial query string `?token=...`
+(deprecated: query strings leak into proxy/access logs). Server decodes,
+looks up user, verifies they have an active ClientMembership for the
+requested client_id (passed as `?client_id=...`).
 
 Cross-client subscription is intentionally NOT supported on the WebSocket
 — a single connection corresponds to a single client tenant. Frontend
@@ -38,6 +41,22 @@ router = APIRouter()
 
 # How long receive_text() blocks before we wake up to re-check membership.
 MEMBERSHIP_RECHECK_SECONDS = 60.0
+
+
+def _token_from_subprotocols(websocket: WebSocket) -> Optional[str]:
+    """Extract a JWT offered via Sec-WebSocket-Protocol.
+
+    Convention: the client offers subprotocols ["bearer", "<jwt>"]. Returns
+    the token following the "bearer" entry, or None when not offered.
+    """
+    offered = websocket.scope.get("subprotocols") or []
+    try:
+        idx = offered.index("bearer")
+    except ValueError:
+        return None
+    if idx + 1 >= len(offered):
+        return None
+    return offered[idx + 1]
 
 
 def _validate_session(token: str, client_id: int) -> Optional[tuple[int, ClientMembership]]:
@@ -108,18 +127,37 @@ def _membership_still_active(user_id: int, client_id: int) -> bool:
 @router.websocket("/ws/notifications")
 async def notifications_websocket(
     websocket: WebSocket,
-    token: str = Query(...),
+    token: Optional[str] = Query(None),
     client_id: int = Query(...),
 ):
-    """JWT-authenticated WebSocket per-client subscription."""
-    auth = _validate_session(token, client_id)
+    """JWT-authenticated WebSocket per-client subscription.
+
+    Token sources, in order of preference:
+    1. Sec-WebSocket-Protocol: subprotocols ["bearer", "<jwt>"]. The "bearer"
+       subprotocol is echoed back on accept.
+    2. ?token= query parameter. DEPRECATED — query strings end up in proxy
+       and access logs; kept only for back-compat until clients migrate.
+    """
+    subprotocol_token = _token_from_subprotocols(websocket)
+    selected_subprotocol = "bearer" if subprotocol_token is not None else None
+    effective_token = subprotocol_token or token
+    if not effective_token:
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
+    auth = _validate_session(effective_token, client_id)
     if auth is None:
         await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
     user_id, _membership = auth
 
     manager = get_manager()
-    await manager.connect(websocket, client_id=client_id, user_id=user_id)
+    await manager.connect(
+        websocket,
+        client_id=client_id,
+        user_id=user_id,
+        subprotocol=selected_subprotocol,
+    )
     last_recheck = asyncio.get_event_loop().time()
 
     async def _recheck_or_close() -> bool:
@@ -133,7 +171,7 @@ async def notifications_websocket(
             await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
             return False
         try:
-            decode_access_token(token)
+            decode_access_token(effective_token)
         except Exception:
             logger.info(
                 "WebSocket token invalid/expired for user_id=%d — closing",
