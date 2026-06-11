@@ -96,7 +96,7 @@ kaggle==1.6.17
 
 # LLM Providers (optional - install if using LLM extraction)
 anthropic==0.52.0
-openai==1.86.0
+openai==2.41.1  # >=2.8.0 required by headroom-ai's litellm dependency
 headroom-ai==0.24.0  # token compression for LLM prompts (graceful no-op if absent)
 
 # Utilities
