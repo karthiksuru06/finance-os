@@ -1,10 +1,12 @@
 """JWT authentication and password hashing utilities."""
 
+import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import jwt
+import structlog
 from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -13,6 +15,8 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
 from app.models.user import User
+
+logger = structlog.stdlib.get_logger()
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=12)
 security_scheme = HTTPBearer(auto_error=False)
@@ -60,6 +64,17 @@ def create_refresh_token() -> tuple[str, datetime]:
         days=settings.REFRESH_TOKEN_EXPIRE_DAYS
     )
     return token, expires_at
+
+
+def hash_refresh_token(token: str) -> str:
+    """SHA-256 hexdigest of an opaque refresh token.
+
+    Refresh tokens are stored hashed at rest so a database read compromise
+    does not yield live sessions. The token has 512 bits of entropy from
+    secrets.token_urlsafe(64), so a plain (unsalted, fast) hash is
+    sufficient — brute force is infeasible and lookups stay indexable.
+    """
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def decode_access_token(token: str) -> dict:
@@ -123,14 +138,15 @@ def get_current_user(
     # Phase 9: propagate user_id to ContextVar so the SQLAlchemy
     # before_cursor_execute listener can write it as app.user_id, which
     # is_cross_client_eligible() reads to authorize the cross_client_view
-    # RLS policy. Compliance package may not be loaded at v1.0 endpoint
-    # time, so swallow ImportError silently.
+    # RLS policy. ImportError is the only expected failure (compliance
+    # package may not be loaded at v1.0 endpoint time); anything else
+    # must propagate rather than silently skip tenant propagation.
     try:
         from app.compliance.middleware.tenant_context import current_user_id_var
 
         current_user_id_var.set(user.id)
-    except Exception:
-        pass
+    except ImportError:
+        logger.debug("tenant_context_unavailable", user_id=user.id)
     return user
 
 

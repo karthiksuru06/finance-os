@@ -562,6 +562,77 @@ class TestRefresh:
         assert "user not found" in response.json()["detail"].lower()
 
 
+class TestRefreshTokenHashedAtRest:
+    """Refresh tokens are persisted as sha256 hexdigests, never plaintext."""
+
+    @patch("app.routers.auth.create_refresh_token")
+    @patch("app.routers.auth.create_access_token")
+    @patch("app.routers.auth.verify_password", return_value=True)
+    def test_login_persists_hash_not_plaintext(
+        self, mock_verify, mock_access, mock_refresh, client
+    ):
+        import hashlib
+
+        test_client, mock_db = client
+        mock_access.return_value = "access-jwt"
+        mock_refresh.return_value = (
+            "refresh-opaque", datetime.now(timezone.utc) + timedelta(days=7)
+        )
+        user = _make_mock_user()
+        mock_db.query.return_value = _QueryChain(return_value=user)
+
+        response = test_client.post(
+            "/api/auth/login",
+            json={"email": "alice@example.com", "password": "Str0ng!Pass"},
+        )
+
+        assert response.status_code == 200
+        # Client still receives the plaintext token...
+        assert response.json()["refresh_token"] == "refresh-opaque"
+        # ...but the persisted row holds only the sha256 hexdigest.
+        added = [c.args[0] for c in mock_db.add.call_args_list]
+        stored_tokens = [getattr(obj, "token", None) for obj in added]
+        expected = hashlib.sha256(b"refresh-opaque").hexdigest()
+        assert expected in stored_tokens
+        assert "refresh-opaque" not in stored_tokens
+
+    @patch("app.routers.auth.create_refresh_token")
+    @patch("app.routers.auth.create_access_token")
+    def test_rotation_stores_hash_in_replaced_by(
+        self, mock_access, mock_refresh, client
+    ):
+        import hashlib
+
+        test_client, mock_db = client
+        mock_access.return_value = "new-access-jwt"
+        mock_refresh.return_value = (
+            "new-refresh-opaque", datetime.now(timezone.utc) + timedelta(days=7)
+        )
+
+        db_token = _make_mock_refresh_token()
+        user = _make_mock_user()
+
+        call_count = 0
+
+        def query_side_effect(model):
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                return _QueryChain(return_value=db_token)
+            return _QueryChain(return_value=user)
+
+        mock_db.query.side_effect = query_side_effect
+
+        response = test_client.post(
+            "/api/auth/refresh",
+            json={"refresh_token": "valid-refresh-token-value"},
+        )
+
+        assert response.status_code == 200
+        expected = hashlib.sha256(b"new-refresh-opaque").hexdigest()
+        assert db_token.replaced_by == expected
+
+
 # =========================================================================
 # 4. LOGOUT  /api/auth/logout
 # =========================================================================

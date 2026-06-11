@@ -42,6 +42,7 @@ from app.utils.security import (
     create_access_token,
     create_refresh_token,
     get_current_user,
+    hash_refresh_token,
 )
 from app.utils.rate_limiter import limiter
 from sqlalchemy import text as sa_text
@@ -167,12 +168,16 @@ def _consume_mfa_challenge_jti(jti: str) -> bool:
 
 
 def _create_token_pair(user: User, db: Session) -> TokenPairResponse:
-    """Create an access + refresh token pair for a user and persist the refresh token."""
+    """Create an access + refresh token pair for a user and persist the refresh token.
+
+    Only the SHA-256 digest of the refresh token is stored; the plaintext
+    goes to the client exactly once and is never persisted.
+    """
     access_token = create_access_token(data={"sub": str(user.id), "role": user.role})
     refresh_token_value, expires_at = create_refresh_token()
 
     db_refresh_token = RefreshToken(
-        token=refresh_token_value,
+        token=hash_refresh_token(refresh_token_value),
         user_id=user.id,
         expires_at=expires_at,
     )
@@ -623,7 +628,7 @@ def refresh(request: Request, response: Response, payload: RefreshTokenRequest, 
     """
     db_token = (
         db.query(RefreshToken)
-        .filter(RefreshToken.token == payload.refresh_token)
+        .filter(RefreshToken.token == hash_refresh_token(payload.refresh_token))
         .with_for_update()  # Row-level lock prevents concurrent rotation race
         .first()
     )
@@ -682,15 +687,17 @@ def refresh(request: Request, response: Response, payload: RefreshTokenRequest, 
             detail="User account is deactivated",
         )
 
-    # Rotate: revoke old token, issue new pair
+    # Rotate: revoke old token, issue new pair. replaced_by stores the new
+    # token's hash so the rotation chain never persists plaintext.
     new_refresh_value, new_expires_at = create_refresh_token()
+    new_refresh_hash = hash_refresh_token(new_refresh_value)
 
     db_token.is_revoked = True
     db_token.revoked_at = datetime.now(timezone.utc)
-    db_token.replaced_by = new_refresh_value
+    db_token.replaced_by = new_refresh_hash
 
     new_db_token = RefreshToken(
-        token=new_refresh_value,
+        token=new_refresh_hash,
         user_id=db_token.user_id,
         expires_at=new_expires_at,
     )
@@ -716,7 +723,7 @@ def logout(request: Request, response: Response, payload: RefreshTokenRequest, d
     """Revoke the provided refresh token (server-side logout)."""
     db_token = (
         db.query(RefreshToken)
-        .filter(RefreshToken.token == payload.refresh_token)
+        .filter(RefreshToken.token == hash_refresh_token(payload.refresh_token))
         .first()
     )
 

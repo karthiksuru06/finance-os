@@ -1,4 +1,9 @@
-"""RefreshToken SQLAlchemy model for opaque refresh token storage."""
+"""RefreshToken SQLAlchemy model for opaque refresh token storage.
+
+``token`` and ``replaced_by`` hold the SHA-256 hexdigest (64 chars) of the
+opaque token, never the plaintext — see app.utils.security.hash_refresh_token
+and migration 0043, which hashed pre-existing rows in place.
+"""
 
 from datetime import datetime, timezone
 from sqlalchemy import (
