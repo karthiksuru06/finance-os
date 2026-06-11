@@ -10,6 +10,11 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Deployment gate: binds this job to the "production" environment.
+    # Configure the environment under repo Settings → Environments →
+    # production (required reviewers, branch restrictions, secrets) to
+    # require manual approval before images are pushed.
+    environment: production
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       - uses: actions/checkout@v4

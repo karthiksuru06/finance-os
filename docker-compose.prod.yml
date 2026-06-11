@@ -1,0 +1,231 @@
+# Production compose file — runs prebuilt images, no source bind-mounts.
+#
+# Usage:
+#   1. Build or pull images, e.g.:
+#        docker compose -f docker-compose.prod.yml build
+#      or set BACKEND_IMAGE / FRONTEND_IMAGE to registry tags:
+#        export BACKEND_IMAGE=youruser/smartdocs-backend:<sha>
+#        export FRONTEND_IMAGE=youruser/smartdocs-frontend:<sha>
+#   2. Provide secrets via .env (DATABASE_URL, SECRET_KEY, REDIS_PASSWORD,
+#      POSTGRES_PASSWORD, FERNET_KEY, ...).
+#   3. Start:
+#        docker compose -f docker-compose.prod.yml up -d
+#
+# Differences from docker-compose.yml (dev):
+#   - image: instead of build-with-source-mount; ./backend:/app and the
+#     models/datasets bind-mounts are replaced by named volumes so the
+#     image stays immutable.
+#   - Postgres has NO host-exposed port (reachable only on the compose
+#     network). Production typically uses Supabase via DATABASE_URL anyway.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: smartdocs-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  redis:
+    image: redis:7-alpine
+    container_name: smartdocs-redis
+    command: redis-server --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  backend:
+    image: ${BACKEND_IMAGE:-smartdocs-backend:latest}
+    build: ./backend
+    container_name: smartdocs-backend
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set in .env}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env}
+      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      AUDIT_FAILURES_PATH: /var/log/smartdocs/audit_failures.jsonl
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/live')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - backend_uploads:/app/uploads
+      - audit_failures:/var/log/smartdocs
+      - ml_models:/app/models
+      - ml_datasets:/app/datasets
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  celery_worker:
+    image: ${BACKEND_IMAGE:-smartdocs-backend:latest}
+    build: ./backend
+    container_name: smartdocs-celery
+    env_file: .env
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 --pool=prefork --max-memory-per-child=512000 --queues=celery,default
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.tasks.celery_app inspect ping --timeout 10 2>&1 | grep -q OK || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
+      SECRET_KEY: ${SECRET_KEY}
+      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      AUDIT_FAILURES_PATH: /var/log/smartdocs/audit_failures.jsonl
+    depends_on:
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - backend_uploads:/app/uploads
+      - audit_failures:/var/log/smartdocs
+      - ml_models:/app/models
+      - ml_datasets:/app/datasets
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  compliance_worker:
+    image: ${BACKEND_IMAGE:-smartdocs-backend:latest}
+    build: ./backend
+    container_name: smartdocs-compliance-worker
+    env_file: .env
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 --pool=prefork --max-memory-per-child=2000000 --queues=compliance --hostname=compliance@%h
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.tasks.celery_app inspect ping --destination compliance@$$(hostname) --timeout 10 2>&1 | grep -q OK || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
+      SECRET_KEY: ${SECRET_KEY}
+      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      HF_HOME: /app/models/hf_cache
+      TRANSFORMERS_CACHE: /app/models/hf_cache
+      TOKENIZERS_PARALLELISM: "false"
+      AUDIT_FAILURES_PATH: /var/log/smartdocs/audit_failures.jsonl
+    depends_on:
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - backend_uploads:/app/uploads
+      - audit_failures:/var/log/smartdocs
+      - ml_models:/app/models
+      - ml_datasets:/app/datasets
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 2500M
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-smartdocs-frontend:latest}
+    build: ./frontend
+    container_name: smartdocs-frontend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    depends_on:
+      backend:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+volumes:
+  backend_uploads:
+  audit_failures:
+  postgres_data:
+  # Replace the dev models/datasets bind-mounts so BERT weights and the
+  # HF cache persist across deploys without mounting source paths.
+  ml_models:
+  ml_datasets:
