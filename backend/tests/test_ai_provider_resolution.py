@@ -20,28 +20,35 @@ from app.compliance.services import ai_providers, ai_service
 # ---------------------------------------------------------------------------
 
 
+def _unwrap(p):
+    # build_provider wraps every adapter in CompressingProvider; assert the
+    # wrapper is present, then return the inner adapter for type checks.
+    assert isinstance(p, ai_providers.CompressingProvider)
+    return p._inner
+
+
 class TestBuildProvider:
     def test_anthropic(self):
         assert isinstance(
-            ai_providers.build_provider("anthropic", "k", "m"),
+            _unwrap(ai_providers.build_provider("anthropic", "k", "m")),
             ai_providers.AnthropicProvider,
         )
 
     def test_google(self):
         assert isinstance(
-            ai_providers.build_provider("google", "k", "gemini-2.0-flash"),
+            _unwrap(ai_providers.build_provider("google", "k", "gemini-2.0-flash")),
             ai_providers.GoogleProvider,
         )
 
     def test_ollama_needs_no_key(self):
-        p = ai_providers.build_provider("ollama", "", "llama3.2")
+        p = _unwrap(ai_providers.build_provider("ollama", "", "llama3.2"))
         assert isinstance(p, ai_providers.OllamaProvider)
 
     def test_openai(self):
         # Constructing OpenAIProvider instantiates the SDK client lazily; a
         # dummy key is fine since no request is made.
         assert isinstance(
-            ai_providers.build_provider("openai", "sk-test", "gpt-4o-mini"),
+            _unwrap(ai_providers.build_provider("openai", "sk-test", "gpt-4o-mini")),
             ai_providers.OpenAIProvider,
         )
 
@@ -130,7 +137,7 @@ class TestResolveCredential:
         monkeypatch.setattr(ai_service, "decrypt_field", _boom)
         db = MagicMock()
         prov = ai_service._build_active_provider(db, cred)
-        assert isinstance(prov, ai_providers.OllamaProvider)
+        assert isinstance(_unwrap(prov), ai_providers.OllamaProvider)
         db.commit.assert_not_called()
 
 

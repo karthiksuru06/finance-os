@@ -399,6 +399,50 @@ class OpenAIProvider(AIProvider):
 
 
 # ─────────────────────────────────────────────────────────────────────
+# Token-compression decorator
+# ─────────────────────────────────────────────────────────────────────
+
+
+class CompressingProvider(AIProvider):
+    """Decorator: headroom-compresses USER content before delegating.
+
+    The system prompt is NEVER compressed — the scope-lock contract
+    (ai_service.SCOPE_LOCK_SYSTEM) and the Phase 17/18 extraction prompts
+    must reach the model verbatim. Compression is fail-open: any failure in
+    the compression layer returns the original text (see
+    app/services/token_compression.py).
+
+    Phase 17 caveat: extraction asks the model for source_span hints, which
+    are character offsets into the prompt text. Compression can shift those
+    offsets relative to the original document, so spans may no longer map
+    back exactly. Accepted trade-off — spans are advisory highlights, not
+    authoritative; field VALUES are unaffected.
+    """
+
+    def __init__(self, inner: AIProvider):
+        self._inner = inner
+
+    def complete(self, system: str, user: str, max_tokens: int = 1024) -> str:
+        # Lazy module-attribute access so tests can monkeypatch
+        # token_compression.compress_text and the patch takes effect here.
+        from app.config import settings
+        from app.services import token_compression
+
+        user = token_compression.compress_text(
+            user, min_chars=settings.HEADROOM_MIN_CHARS
+        )
+        return self._inner.complete(system, user, max_tokens=max_tokens)
+
+    def chat(
+        self, system: str, messages: list[dict], max_tokens: int = 1024
+    ) -> str:
+        from app.services import token_compression
+
+        messages = token_compression.compress_chat_messages(messages)
+        return self._inner.chat(system, messages, max_tokens=max_tokens)
+
+
+# ─────────────────────────────────────────────────────────────────────
 # Factory
 # ─────────────────────────────────────────────────────────────────────
 
@@ -412,13 +456,20 @@ def build_provider(
     `anthropic` / `google` are the BYOK (per-tenant) providers; `ollama` /
     `openai` are reachable as server-default providers (Ollama needs no key,
     OpenAI takes one from the environment). `base_url` only applies to Ollama.
+
+    Every adapter is wrapped in `CompressingProvider` so all v2 surfaces
+    (5 task functions, chat, Phase 17 extraction, Phase 18 drafting,
+    test_credential) get user-content token compression from one place.
     """
+    inner: AIProvider
     if provider == "anthropic":
-        return AnthropicProvider(api_key=api_key, model=model)
-    if provider == "google":
-        return GoogleProvider(api_key=api_key, model=model)
-    if provider == "ollama":
-        return OllamaProvider(api_key=api_key, model=model, base_url=base_url)
-    if provider == "openai":
-        return OpenAIProvider(api_key=api_key, model=model)
-    raise ValueError(f"unknown AI provider: {provider!r}")
+        inner = AnthropicProvider(api_key=api_key, model=model)
+    elif provider == "google":
+        inner = GoogleProvider(api_key=api_key, model=model)
+    elif provider == "ollama":
+        inner = OllamaProvider(api_key=api_key, model=model, base_url=base_url)
+    elif provider == "openai":
+        inner = OpenAIProvider(api_key=api_key, model=model)
+    else:
+        raise ValueError(f"unknown AI provider: {provider!r}")
+    return CompressingProvider(inner)

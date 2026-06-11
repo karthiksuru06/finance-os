@@ -1,8 +1,9 @@
 """AICredential ORM — Phase 16 BYOK AI integration.
 
 One row per compliance_client. Stores the tenant's chosen provider
-('anthropic' or 'google'), the model identifier, and the Fernet-encrypted
-API key. Plaintext keys are never persisted — see INFRA-06 / pii_encryption.
+('anthropic', 'google', or 'openai'), the model identifier, and the
+Fernet-encrypted API key. Plaintext keys are never persisted — see
+INFRA-06 / pii_encryption.
 """
 from __future__ import annotations
 
@@ -27,6 +28,7 @@ class AICredential(Base):
 
     PROVIDER_ANTHROPIC = "anthropic"
     PROVIDER_GOOGLE = "google"
+    PROVIDER_OPENAI = "openai"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     client_id = Column(
@@ -54,8 +56,10 @@ class AICredential(Base):
 
     __table_args__ = (
         UniqueConstraint("client_id", name="uq_ai_credentials_client"),
+        # Keep in sync with AICredentialCreate.provider (schemas/ai.py) and
+        # migration 0042_ai_credentials_allow_openai.
         CheckConstraint(
-            "provider IN ('anthropic', 'google')",
+            "provider IN ('anthropic', 'google', 'openai')",
             name="ck_ai_credentials_provider",
         ),
     )

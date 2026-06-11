@@ -561,7 +561,10 @@ def recommend_invoice_actions(
 
 
 def chat_with_assistant(
-    db: Session, cred: AICredential, messages: list[dict]
+    db: Session,
+    cred: AICredential,
+    messages: list[dict],
+    context_block: str | None = None,
 ) -> dict:
     """Multi-turn chat with the scope-locked TaxSync assistant.
 
@@ -571,10 +574,27 @@ def chat_with_assistant(
     OUT_OF_SCOPE sentinel, we return a friendly canned reply with
     `out_of_scope=True` so the frontend can style the bubble distinctly
     (a 422 round-trip would defeat the chat UX).
+
+    `context_block` is an optional serialized record (notice / invoice)
+    the user is currently viewing. It goes in a delimited section of the
+    SYSTEM prompt — never into user history — so the scope lock stays the
+    first thing the model reads and the client cannot spoof the section
+    via a chat message.
     """
     p = _build_active_provider(db, cred)
-    raw = p.chat(SCOPE_LOCK_SYSTEM, messages, max_tokens=1024)
+    system = SCOPE_LOCK_SYSTEM
+    if context_block:
+        system = (
+            f"{SCOPE_LOCK_SYSTEM}\n\n"
+            "=== CURRENT RECORD CONTEXT ===\n"
+            "The user is currently viewing this TaxSync record. Questions that "
+            "say 'this notice', 'this invoice', or similar refer to it.\n"
+            f"{context_block}\n"
+            "=== END CURRENT RECORD CONTEXT ==="
+        )
+    raw = p.chat(system, messages, max_tokens=1024)
     cleaned = (raw or "").strip()
+    context_used = bool(context_block)
     if cleaned == OUT_OF_SCOPE_SENTINEL:
         return {
             "reply": (
@@ -582,8 +602,9 @@ def chat_with_assistant(
                 "notices, deadlines, vendor invoices, and the approval chain."
             ),
             "out_of_scope": True,
+            "context_used": context_used,
         }
-    return {"reply": cleaned, "out_of_scope": False}
+    return {"reply": cleaned, "out_of_scope": False, "context_used": context_used}
 
 
 def suggest_invoice_payment_timing(

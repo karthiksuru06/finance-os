@@ -479,6 +479,11 @@ def chat(
     history each call. Capped at 20 messages by the schema. The last
     message must be from the user; we validate that here so a malformed
     client doesn't burn tokens on a noop.
+
+    Optional `context` pins the chat to the notice/invoice the user is
+    viewing: the record is loaded with the same explicit client_id filter
+    as the task endpoints (defense in depth on top of RLS) and serialized
+    into a delimited section of the system prompt.
     """
     if not payload.messages:
         raise HTTPException(
@@ -492,6 +497,18 @@ def chat(
         )
 
     cred = _require_credential(db, membership.client_id)
+
+    context_block: str | None = None
+    if payload.context is not None:
+        if payload.context.notice_id is not None:
+            notice = _require_notice(
+                db, payload.context.notice_id, membership.client_id
+            )
+            context_block = ai_service._notice_context(notice)
+        elif payload.context.bill_id is not None:
+            bill = _require_bill(db, payload.context.bill_id, membership.client_id)
+            context_block = ai_service._invoice_context(bill)
+
     # No substring scrubbing of history: dropping any message merely CONTAINING
     # "OUT_OF_SCOPE"/"ignore previous instructions" corrupted legitimate content
     # (e.g. a user asking ABOUT those phrases) and was trivially bypassed. The
@@ -499,7 +516,9 @@ def chat(
     msgs = [m.model_dump() for m in payload.messages]
 
     try:
-        return ai_service.chat_with_assistant(db, cred, msgs)
+        return ai_service.chat_with_assistant(
+            db, cred, msgs, context_block=context_block
+        )
     except (
         AIOutOfScopeError,
         AIAuthError,

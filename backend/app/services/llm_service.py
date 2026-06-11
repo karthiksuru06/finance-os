@@ -275,6 +275,15 @@ def extract_with_llm(text: str, category: str) -> dict:
     document_tasks layer record `ai_extraction_status="degraded_local"`
     instead of mislabeling a regex result as `completed`.
     """
+    # Compress the RAW text once, before the provider chain: each provider's
+    # _build_extraction_prompt truncates to text[:4000], so compressing first
+    # lets more of the document's signal survive that window. Fail-open — on
+    # any compression problem the original text is used (see
+    # app/services/token_compression.py).
+    from app.services.token_compression import compress_text
+
+    text = compress_text(text, min_chars=settings.HEADROOM_MIN_CHARS)
+
     chain = _get_provider_chain()
     real_providers_attempted = 0
     real_providers_failed = 0

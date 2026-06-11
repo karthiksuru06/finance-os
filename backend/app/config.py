@@ -107,6 +107,14 @@ class Settings(BaseSettings):
     LLM_MODEL: str = ""  # e.g. "llama3.2", "claude-sonnet-4-20250514", "gpt-4o-mini"
     LLM_TIMEOUT_SECONDS: int = 60
 
+    # Headroom token compression (headroom-ai, optional dependency). Applied to
+    # USER content only — system prompts always pass through verbatim. Inputs
+    # under HEADROOM_MIN_CHARS chars are never compressed (overhead outweighs
+    # the savings). If the package is missing or compression fails, text passes
+    # through unchanged — see app/services/token_compression.py.
+    HEADROOM_ENABLED: bool = True
+    HEADROOM_MIN_CHARS: int = 2000
+
     # Notice-extraction auto-apply gates (Phase 17 D-06). A notice auto-applies
     # (skips the review queue) only when the average AND the critical-field
     # (notice_number, authority) confidences clear these bars. Default 0.85 suits

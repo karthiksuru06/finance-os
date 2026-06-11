@@ -15,7 +15,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 # ─────────────────────────────────────────────────────────────────────
@@ -119,6 +119,27 @@ class ChatMessage(BaseModel):
     content: str = Field(..., min_length=1, max_length=8000)
 
 
+class ChatContext(BaseModel):
+    """Pins the chat to the record the user is currently viewing.
+
+    At most ONE of notice_id / bill_id may be set — the assistant gets a
+    single record's context block appended to its system prompt. The
+    router re-checks tenant ownership (explicit client_id filter) before
+    serializing the record.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    notice_id: Optional[int] = None
+    bill_id: Optional[int] = None
+
+    @model_validator(mode="after")
+    def _at_most_one_record(self) -> "ChatContext":
+        if self.notice_id is not None and self.bill_id is not None:
+            raise ValueError("Set at most one of notice_id or bill_id.")
+        return self
+
+
 class ChatRequest(BaseModel):
     """Stateless chat request — full message history each call.
 
@@ -128,8 +149,10 @@ class ChatRequest(BaseModel):
     """
 
     messages: List[ChatMessage] = Field(..., min_length=1, max_length=20)
+    context: Optional[ChatContext] = None
 
 
 class ChatResponse(BaseModel):
     reply: str
     out_of_scope: bool = False
+    context_used: bool = False
