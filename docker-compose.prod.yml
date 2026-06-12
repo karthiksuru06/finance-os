@@ -85,7 +85,7 @@ services:
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in .env}
-      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      LLM_PROVIDER: ${FINANCEOS_LLM_PROVIDER:-ollama}
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       AUDIT_FAILURES_PATH: /var/log/smartdocs/audit_failures.jsonl
     depends_on:
@@ -135,7 +135,7 @@ services:
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
       SECRET_KEY: ${SECRET_KEY}
-      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      LLM_PROVIDER: ${FINANCEOS_LLM_PROVIDER:-ollama}
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       AUDIT_FAILURES_PATH: /var/log/smartdocs/audit_failures.jsonl
     depends_on:
@@ -179,7 +179,7 @@ services:
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
       SECRET_KEY: ${SECRET_KEY}
-      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      LLM_PROVIDER: ${FINANCEOS_LLM_PROVIDER:-ollama}
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       HF_HOME: /app/models/hf_cache
       TRANSFORMERS_CACHE: /app/models/hf_cache

@@ -77,8 +77,11 @@ services:
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
       SECRET_KEY: ${SECRET_KEY}
-      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      LLM_PROVIDER: ${FINANCEOS_LLM_PROVIDER:-ollama}
       OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # CPU inference with an agentic system prompt regularly exceeds the 60s
+      # default; 180s keeps local-model copilot turns from dying mid-loop.
+      LLM_TIMEOUT_SECONDS: ${FINANCEOS_LLM_TIMEOUT:-180}
       # CRIT-3 second hardening: durable path for the audit-write dead-letter
       # JSONL. Without this env, audit_service defaults to /tmp which is
       # wiped on every container restart, defeating the regulatory recovery
@@ -133,8 +136,11 @@ services:
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
       SECRET_KEY: ${SECRET_KEY}
-      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      LLM_PROVIDER: ${FINANCEOS_LLM_PROVIDER:-ollama}
       OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # CPU inference with an agentic system prompt regularly exceeds the 60s
+      # default; 180s keeps local-model copilot turns from dying mid-loop.
+      LLM_TIMEOUT_SECONDS: ${FINANCEOS_LLM_TIMEOUT:-180}
       AUDIT_FAILURES_PATH: /var/log/smartdocs/audit_failures.jsonl
     depends_on:
       redis:
@@ -180,8 +186,11 @@ services:
       CELERY_BROKER_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD}@redis:6379/0
       SECRET_KEY: ${SECRET_KEY}
-      LLM_PROVIDER: ${LLM_PROVIDER:-local}
+      LLM_PROVIDER: ${FINANCEOS_LLM_PROVIDER:-ollama}
       OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # CPU inference with an agentic system prompt regularly exceeds the 60s
+      # default; 180s keeps local-model copilot turns from dying mid-loop.
+      LLM_TIMEOUT_SECONDS: ${FINANCEOS_LLM_TIMEOUT:-180}
       # HuggingFace cache mount keeps BERT weights persisted across worker restarts
       HF_HOME: /app/models/hf_cache
       TRANSFORMERS_CACHE: /app/models/hf_cache
