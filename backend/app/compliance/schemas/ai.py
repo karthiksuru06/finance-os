@@ -106,7 +106,7 @@ class OutOfScopeError(BaseModel):
     sentinel. The frontend renders this as a friendly explanation rather
     than a backend error so the user understands the boundary."""
 
-    detail: str = "I can only help with TaxSync compliance and finance work."
+    detail: str = "I can only help with Finance OS compliance and finance work."
 
 
 # ─────────────────────────────────────────────────────────────────────

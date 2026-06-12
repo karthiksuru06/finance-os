@@ -11,7 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:15
+        # pgvector/pgvector = postgres:16 + the vector extension, required
+        # since migration 0044 (semantic-search knowledge chunks).
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: test
           POSTGRES_PASSWORD: test
@@ -99,11 +101,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build backend image
-        run: docker build -t smartdocs-backend:scan ./backend
+        run: docker build -t financeos-backend:scan ./backend
       - name: Scan backend image with Trivy
         uses: aquasecurity/trivy-action@0.28.0
         with:
-          image-ref: smartdocs-backend:scan
+          image-ref: financeos-backend:scan
           format: table
           severity: CRITICAL
           exit-code: '1'

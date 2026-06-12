@@ -1,4 +1,4 @@
-"""AI router — Phase 16. BYOK Anthropic / Gemini surfaces for TaxSync.
+"""AI router — Phase 16. BYOK Anthropic / Gemini surfaces for Finance OS.
 
 Endpoints:
 
@@ -82,7 +82,7 @@ def _map_ai_error(e: Exception) -> HTTPException:
     if isinstance(e, AIOutOfScopeError):
         return HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="I can only help with TaxSync compliance and finance work.",
+            detail="I can only help with Finance OS compliance and finance work.",
         )
     if isinstance(e, AIAuthError):
         return HTTPException(

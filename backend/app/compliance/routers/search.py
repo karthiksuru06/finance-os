@@ -20,7 +20,7 @@ from app.compliance.models.membership import ClientMembership
 from app.compliance.services.permission_registry import CompliancePermission
 from app.compliance.services.unified_search_service import (
     UnifiedSearchHit,
-    search,
+    hybrid_search,
 )
 from app.database import get_db
 from app.models.user import User
@@ -46,6 +46,9 @@ class UnifiedSearchResponse(BaseModel):
     page: int
     page_size: int
     backend: str  # 'postgres-fts' in v2.0; 'elasticsearch' in v2.1
+    # Mode actually used: a dead embedding backend degrades semantic/hybrid
+    # to 'keyword' so the UI can label the result set honestly.
+    mode: str
 
 
 @router.get(
@@ -64,6 +67,12 @@ def unified_search(
     ),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=50),
+    mode: Literal["keyword", "semantic", "hybrid"] = Query(
+        "hybrid",
+        description="keyword = FTS only; semantic = vector only; "
+        "hybrid = RRF fusion of both (falls back to keyword if the "
+        "embedding backend is unavailable)",
+    ),
     current_user: User = Depends(get_current_user),
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.NOTICE_VIEW)
@@ -76,13 +85,15 @@ def unified_search(
         if t.strip() in ("notice", "document")
     ]
     try:
-        hits: list[UnifiedSearchHit] = search(
+        hits: list[UnifiedSearchHit]
+        hits, effective_mode = hybrid_search(
             db,
             query=q,
             user_id=int(current_user.id),
             entity_types=types_list,
             page=page,
             page_size=page_size,
+            mode=mode,
         )
     except SQLAlchemyError:
         # Hardening (F4) — surface a 503 instead of FastAPI default 500.
@@ -99,5 +110,6 @@ def unified_search(
         query=q,
         page=page,
         page_size=page_size,
-        backend="postgres-fts",
+        backend="postgres-fts+pgvector" if effective_mode != "keyword" else "postgres-fts",
+        mode=effective_mode,
     )

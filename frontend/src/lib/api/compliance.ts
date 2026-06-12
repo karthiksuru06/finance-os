@@ -83,7 +83,7 @@ export interface OnboardClientPayload {
 
 export interface AddMemberPayload {
     // Exactly one of email or user_id. Email is preferred: when the
-    // invitee has no TaxSync account yet the backend pre-creates a
+    // invitee has no Finance OS account yet the backend pre-creates a
     // pending User and sends an accept-invite link.
     email?: string;
     user_id?: number;

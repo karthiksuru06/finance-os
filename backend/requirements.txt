@@ -13,6 +13,7 @@ python-multipart==0.0.27  # CVE GHSA-: unbounded multipart part headers DoS, fix
 sqlalchemy==2.0.49
 psycopg2-binary==2.9.12
 alembic==1.18.4
+pgvector==0.4.1  # vector(768) column type + cosine ops for semantic search (migration 0044)
 
 # Authentication
 PyJWT==2.12.1

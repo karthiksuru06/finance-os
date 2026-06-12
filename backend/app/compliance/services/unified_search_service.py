@@ -180,3 +180,194 @@ def search(
         )
         for row in rows
     ]
+
+
+SearchMode = Literal["keyword", "semantic", "hybrid"]
+
+# Standard RRF damping constant (Cormack et al.): large enough that a
+# top-3 position in one leg can't be drowned by mid-list noise in the other.
+RRF_K = 60
+
+
+def semantic_search(
+    db: Session,
+    *,
+    query_vector: list[float],
+    user_id: int,
+    entity_types: Iterable[EntityType] = ("notice", "document"),
+    limit: int = 50,
+) -> list[UnifiedSearchHit]:
+    """Nearest-neighbor leg over compliance_knowledge_chunks.
+
+    Tenancy mirrors the FTS legs exactly (CRIT-1):
+      - notice chunks carry client_id and sit under the same RLS policies
+        as compliance_notices (migration 0044), enforced by the
+        per-statement listener;
+      - document chunks are NOT tenant rows — the explicit
+        owner-or-shared predicate below is mandatory, same as the
+        documents leg of search().
+
+    DISTINCT ON collapses multiple chunks of one source to its best
+    (nearest) chunk before ranking, so one long document can't flood
+    the result list.
+    """
+    types = [t for t in set(entity_types) if t in ("notice", "document")]
+    if not types or not query_vector:
+        return []
+    from app.compliance.services.knowledge_index_service import active_model
+
+    qvec = "[" + ",".join(f"{v:.8f}" for v in query_vector) + "]"
+    sql = """
+        SELECT * FROM (
+            SELECT DISTINCT ON (kc.source_type, kc.source_id)
+                kc.source_type AS entity_type,
+                kc.source_id AS entity_id,
+                (kc.embedding <=> CAST(:qvec AS vector)) AS distance,
+                kc.content AS snippet,
+                kc.extra AS metadata
+            FROM compliance_knowledge_chunks kc
+            WHERE kc.embedding_model = :model
+              AND kc.source_type = ANY(:types)
+              AND (
+                kc.source_type != 'document'
+                OR kc.owner_user_id = :user_id
+                OR EXISTS (
+                    SELECT 1 FROM document_permissions dp
+                    WHERE dp.document_id = kc.source_id
+                      AND dp.user_id = :user_id
+                )
+              )
+            ORDER BY kc.source_type, kc.source_id,
+                     kc.embedding <=> CAST(:qvec AS vector)
+        ) best
+        ORDER BY best.distance ASC
+        LIMIT :limit
+    """
+    rows = db.execute(
+        text(sql),
+        {
+            "qvec": qvec,
+            "model": active_model(),
+            "types": types,
+            "user_id": user_id,
+            "limit": max(1, min(100, limit)),
+        },
+    ).fetchall()
+
+    hits: list[UnifiedSearchHit] = []
+    for row in rows:
+        meta = dict(row.metadata) if row.metadata else {}
+        title = meta.get("notice_number") or meta.get("filename") or f"#{row.entity_id}"
+        snippet = (row.snippet or "")[:280]
+        hits.append(
+            UnifiedSearchHit(
+                entity_type=row.entity_type,
+                entity_id=int(row.entity_id),
+                # cosine similarity so larger = better, like ts_rank
+                rank=1.0 - float(row.distance),
+                title=title,
+                snippet=snippet,
+                metadata=meta,
+            )
+        )
+    return hits
+
+
+def rrf_fuse(
+    result_lists: list[list[UnifiedSearchHit]], k: int = RRF_K
+) -> list[UnifiedSearchHit]:
+    """Reciprocal Rank Fusion: score = sum over legs of 1/(k + position).
+
+    Rank-based rather than score-based because ts_rank_cd and cosine
+    similarity live on incomparable scales — normalizing scores is
+    model-dependent guesswork, positions are not.
+    """
+    scores: dict[tuple[str, int], float] = {}
+    first_seen: dict[tuple[str, int], UnifiedSearchHit] = {}
+    for hits in result_lists:
+        for pos, hit in enumerate(hits):
+            key = (hit.entity_type, hit.entity_id)
+            scores[key] = scores.get(key, 0.0) + 1.0 / (k + pos + 1)
+            # keep the earliest-leg hit: keyword legs carry ts_headline
+            # snippets which beat raw chunk prefixes for display
+            first_seen.setdefault(key, hit)
+    fused = sorted(
+        first_seen.values(),
+        key=lambda h: scores[(h.entity_type, h.entity_id)],
+        reverse=True,
+    )
+    for hit in fused:
+        hit.rank = scores[(hit.entity_type, hit.entity_id)]
+    return fused
+
+
+def hybrid_search(
+    db: Session,
+    *,
+    query: str,
+    user_id: int,
+    entity_types: Iterable[EntityType] = ("notice", "document"),
+    page: int = 1,
+    page_size: int = 25,
+    mode: SearchMode = "hybrid",
+) -> tuple[list[UnifiedSearchHit], str]:
+    """Mode-dispatching search. Returns (hits, effective_mode).
+
+    Degrades gracefully: if the embedding backend is down, semantic and
+    hybrid both fall back to keyword and report effective_mode="keyword"
+    so the UI can label the result set honestly.
+    """
+    page_size = max(1, min(50, page_size))
+    offset = max(0, (page - 1) * page_size)
+
+    if mode == "keyword":
+        return (
+            search(
+                db,
+                query=query,
+                user_id=user_id,
+                entity_types=entity_types,
+                page=page,
+                page_size=page_size,
+            ),
+            "keyword",
+        )
+
+    from app.compliance.services.knowledge_index_service import embed_query
+
+    query_vector = embed_query(query)
+    if query_vector is None:
+        return (
+            search(
+                db,
+                query=query,
+                user_id=user_id,
+                entity_types=entity_types,
+                page=page,
+                page_size=page_size,
+            ),
+            "keyword",
+        )
+
+    semantic_hits = semantic_search(
+        db,
+        query_vector=query_vector,
+        user_id=user_id,
+        entity_types=entity_types,
+        limit=50,
+    )
+    if mode == "semantic":
+        return semantic_hits[offset : offset + page_size], "semantic"
+
+    # Hybrid: fuse full top-50 lists, paginate AFTER fusion — paginating
+    # the legs first would fuse different windows per page.
+    keyword_hits = search(
+        db,
+        query=query,
+        user_id=user_id,
+        entity_types=entity_types,
+        page=1,
+        page_size=50,
+    )
+    fused = rrf_fuse([keyword_hits, semantic_hits])
+    return fused[offset : offset + page_size], "hybrid"

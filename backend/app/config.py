@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     )
 
     # Application
-    APP_NAME: str = "Smart Document Management System"
+    APP_NAME: str = "Finance OS"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
 
@@ -42,14 +42,17 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     # MFA (TOTP) + per-account brute-force lockout
-    MFA_ISSUER: str = "TaxSync"
+    # Issuer is display metadata baked into the otpauth URI at ENROLLMENT
+    # time only — existing TOTP entries keep working after a rename.
+    MFA_ISSUER: str = "Finance OS"
     MFA_CHALLENGE_EXPIRE_MINUTES: int = 5   # TTL of the post-password challenge token
     MFA_BACKUP_CODE_COUNT: int = 10
     MAX_FAILED_LOGINS: int = 5              # consecutive failures before lockout
     LOCKOUT_DURATION_MINUTES: int = 15      # base lock window (doubles per repeat, capped)
 
     # CORS
-    ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
+    # 3000 = npm-dev / legacy stack, 3010 = financeos compose frontend.
+    ALLOWED_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:3010"]
 
     @field_validator("ALLOWED_ORIGINS")
     @classmethod
@@ -107,6 +110,19 @@ class Settings(BaseSettings):
     LLM_MODEL: str = ""  # e.g. "llama3.2", "claude-sonnet-4-20250514", "gpt-4o-mini"
     LLM_TIMEOUT_SECONDS: int = 60
 
+    # Semantic-search embeddings (migration 0044). SERVER-side config, not
+    # BYOK: all tenants' chunks must live in ONE coherent vector space — a
+    # per-tenant provider would silently fork the index per credential. Both
+    # supported models emit 768-dim vectors (nomic-embed-text natively,
+    # text-embedding-3-small via its dimensions parameter) so the column
+    # type never depends on configuration. The OpenAI provider reuses the
+    # server-level OPENAI_API_KEY above.
+    SEMANTIC_SEARCH_ENABLED: bool = True
+    EMBEDDING_PROVIDER: str = "ollama"  # "ollama" | "openai"
+    EMBEDDING_MODEL: str = ""  # empty = provider default (nomic-embed-text / text-embedding-3-small)
+    EMBEDDING_DIM: int = 768
+    EMBEDDING_TIMEOUT_SECONDS: int = 30
+
     # Headroom token compression (headroom-ai, optional dependency). Applied to
     # USER content only — system prompts always pass through verbatim. Inputs
     # under HEADROOM_MIN_CHARS chars are never compressed (overhead outweighs
@@ -138,7 +154,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_USERNAME: str = ""
     SMTP_PASSWORD: str = ""
-    SMTP_FROM_EMAIL: str = "noreply@taxsync.in"
+    SMTP_FROM_EMAIL: str = "noreply@financeos.app"
     SMTP_USE_TLS: bool = True
 
     # ===========================================================

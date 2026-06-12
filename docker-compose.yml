@@ -1,3 +1,12 @@
+# Finance OS stack — compose project "financeos".
+#
+# Deliberately SEPARATE from the legacy TaxSync / smart-docs stack: the old
+# smartdocs-* containers, images and sdms_* volumes are left untouched so both
+# products coexist on one machine. Host ports are shifted (db 5433, backend
+# 8010, frontend 3010) so the legacy stack can even run at the same time;
+# override with FINANCEOS_*_PORT if you want different bindings.
+name: financeos
+
 services:
   # PostgreSQL (Local development & testing only — Phase 9+)
   # Production uses Supabase via DATABASE_URL override.
@@ -5,15 +14,17 @@ services:
   # which require trigger DDL, CREATE ROLE, and FORCE ROW LEVEL SECURITY —
   # operations not reliably supported by the Supabase pooler in transaction mode.
   db:
-    image: postgres:16-alpine
-    container_name: smartdocs-db
+    # pgvector/pgvector = postgres:16 + the vector extension (semantic search,
+    # migration 0044). The legacy smartdocs-db keeps postgres:16-alpine.
+    image: pgvector/pgvector:pg16
+    container_name: financeos-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
-      - "5432:5432"
+      - "${FINANCEOS_DB_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -34,7 +45,7 @@ services:
   # Redis (Message Broker)
   redis:
     image: redis:7-alpine
-    container_name: smartdocs-redis
+    container_name: financeos-redis
     command: redis-server --requirepass ${REDIS_PASSWORD}
     restart: unless-stopped
     healthcheck:
@@ -55,10 +66,10 @@ services:
   # FastAPI Backend
   backend:
     build: ./backend
-    container_name: smartdocs-backend
+    container_name: financeos-backend
     env_file: .env
     ports:
-      - "8000:8000"
+      - "${FINANCEOS_BACKEND_PORT:-8010}:8000"
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL}
@@ -106,7 +117,7 @@ services:
   # Lean 1GB ceiling to leave room for the compliance-worker.
   celery_worker:
     build: ./backend
-    container_name: smartdocs-celery
+    container_name: financeos-celery
     env_file: .env
     command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 --pool=prefork --max-memory-per-child=512000 --queues=celery,default
     restart: unless-stopped
@@ -153,7 +164,7 @@ services:
   # zero-regression guard on v1.0 throughput.
   compliance_worker:
     build: ./backend
-    container_name: smartdocs-compliance-worker
+    container_name: financeos-compliance-worker
     env_file: .env
     command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2 --pool=prefork --max-memory-per-child=2000000 --queues=compliance --hostname=compliance@%h
     restart: unless-stopped
@@ -202,12 +213,12 @@ services:
   # Next.js Frontend
   frontend:
     build: ./frontend
-    container_name: smartdocs-frontend
+    container_name: financeos-frontend
     ports:
-      - "3000:3000"
+      - "${FINANCEOS_FRONTEND_PORT:-3010}:3000"
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8010}
     depends_on:
       backend:
         condition: service_healthy

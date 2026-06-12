@@ -16,7 +16,7 @@ const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  *
  * Invitation flow (2026-05-21):
  *   The dialog asks for the invitee's email + optional full name.
- *   When the email matches an existing TaxSync account, the membership
+ *   When the email matches an existing Finance OS account, the membership
  *   is attached directly. Otherwise the backend pre-creates a pending
  *   User and emails an accept-invite link; the invitee sets a password
  *   on /accept-invite and is signed in. The toast confirms which path
@@ -129,7 +129,7 @@ export function AddMemberDialog({
                 </h2>
                 <p className="text-[12px] text-[var(--text-muted)] mb-4">
                     The invitee gets an email with a link to set their password.
-                    If they already have a TaxSync account, they are added to
+                    If they already have a Finance OS account, they are added to
                     the team immediately.
                 </p>
                 <div className="space-y-3">

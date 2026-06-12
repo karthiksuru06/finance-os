@@ -34,6 +34,13 @@ celery_app.conf.beat_schedule = {
         "schedule": crontab(hour=20, minute=30),  # 02:00 IST
         "options": {"queue": "compliance"},
     },
+    # Workflow engine deadline_within trigger — scheduled after the risk
+    # recompute so rules conditioned on risk_tier see fresh scores.
+    "workflow-deadline-sweep-daily": {
+        "task": "app.tasks.compliance_tasks.workflow_deadline_sweep",
+        "schedule": crontab(hour=21, minute=30),  # 03:00 IST
+        "options": {"queue": "compliance"},
+    },
 }
 
 # Handle rediss:// (TLS) connections for managed Redis (e.g. Render)

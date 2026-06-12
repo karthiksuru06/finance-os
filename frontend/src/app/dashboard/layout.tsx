@@ -13,7 +13,8 @@ import {
 import { LoadingSpinner, Skeleton } from "@/components";
 import { documentsApi } from "@/lib/api";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import AIChatFloating from "@/components/AIChatFloating";
+import { CommandPalette } from "@/components/CommandPalette";
+import { CopilotPanel } from "@/components/CopilotPanel";
 import { UserMenu } from "@/components/UserMenu";
 import { useCurrentClient } from "@/stores/currentClientStore";
 import { complianceApi } from "@/lib/api/compliance";
@@ -29,6 +30,9 @@ import {
     FiCalendar,
     FiActivity,
     FiGlobe,
+    FiGitBranch,
+    FiSearch,
+    FiZap,
 } from "react-icons/fi";
 
 /**
@@ -61,7 +65,7 @@ const NAV_GROUPS: NavGroup[] = [
     {
         label: "Core",
         items: [
-            { href: "/dashboard", icon: FiHome, label: "Overview", roles: ["admin", "editor", "viewer"] },
+            { href: "/dashboard", icon: FiHome, label: "Command Center", roles: ["admin", "editor", "viewer"] },
         ],
     },
     {
@@ -81,6 +85,13 @@ const NAV_GROUPS: NavGroup[] = [
             { href: "/dashboard/compliance/calendar", icon: FiCalendar, label: "Calendar", roles: ["admin", "editor", "viewer"] },
             { href: "/dashboard/compliance/audit", icon: FiActivity, label: "Audit log", roles: ["admin", "editor", "viewer"] },
             { href: "/dashboard/compliance/reports", icon: FiBarChart2, label: "Reports", roles: ["admin", "editor", "viewer"] },
+        ],
+    },
+    {
+        label: "Intelligence",
+        items: [
+            { href: "/dashboard/workflows", icon: FiZap, label: "Workflows", roles: ["admin", "editor", "viewer"] },
+            { href: "/dashboard/graph", icon: FiGitBranch, label: "Knowledge graph", roles: ["admin", "editor", "viewer"] },
         ],
     },
 ];
@@ -236,7 +247,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         // App-shell skeleton, not a lonely centered spinner. On a hard load
         // (refresh / direct URL / post-login) the session check costs ~2-3s
         // against the remote backend; showing the sidebar frame + a content
-        // skeleton reads as "TaxSync is booting", not a blank page. Mirrors
+        // skeleton reads as "Finance OS is booting", not a blank page. Mirrors
         // the real <aside w-60> + <main md:ml-60> chrome below.
         return (
             <div
@@ -245,7 +256,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                 aria-busy="true"
                 aria-live="polite"
             >
-                <span className="sr-only">Loading TaxSync</span>
+                <span className="sr-only">Loading Finance OS</span>
                 <aside className="hidden md:flex w-60 fixed left-0 top-0 h-full bg-[var(--bg-surface)] border-r border-[var(--border-default)] flex-col z-50">
                     <div className="h-16 px-4 flex items-center gap-3 border-b border-[var(--border-default)]">
                         <Skeleton className="w-8 h-8 rounded-md" />
@@ -325,7 +336,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                     <FiMenu className="w-5 h-5" />
                 </button>
                 <span className="ml-3 text-sm font-semibold text-[var(--text-primary)] tracking-tight">
-                    TaxSync
+                    Finance OS
                 </span>
                 <div className="ml-auto">
                     <ThemeToggle />
@@ -352,8 +363,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                     md:translate-x-0
                 `}
             >
-                {/* Brand — TaxSync is enterprise; the tenant company's
-                 * identity sits at the top of the sidebar. TaxSync moves
+                {/* Brand — Finance OS is enterprise; the tenant company's
+                 * identity sits at the top of the sidebar. Finance OS moves
                  * to a subtle "Powered by" treatment near the user
                  * cluster (see bottom of this file). */}
                 <div className="px-4 h-14 flex items-center justify-between border-b border-[var(--border-default)] gap-2">
@@ -406,15 +417,15 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                         <Link
                             href="/dashboard"
                             className="flex items-center gap-2 min-w-0"
-                            aria-label="TaxSync home"
+                            aria-label="Finance OS home"
                         >
                             <span className="w-8 h-8 rounded-md bg-[var(--accent)] flex items-center justify-center shadow-sm shrink-0">
                                 <span className="font-mono text-[13px] font-semibold text-white">
-                                    Tx
+                                    F/
                                 </span>
                             </span>
                             <span className="text-[14px] font-semibold text-[var(--text-primary)] tracking-tight truncate">
-                                TaxSync
+                                Finance OS
                             </span>
                         </Link>
                     )}
@@ -497,21 +508,34 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                             transition-colors duration-150 cursor-pointer
                             border-t border-[var(--border-subtle)] pt-2
                         "
-                        aria-label="TaxSync home"
+                        aria-label="Finance OS home"
                     >
                         <span className="w-3.5 h-3.5 rounded-sm bg-[var(--accent-soft)] flex items-center justify-center shrink-0">
                             <span className="font-mono text-[8px] font-semibold text-[var(--accent)]">
-                                Tx
+                                F/
                             </span>
                         </span>
-                        <span>Powered by TaxSync</span>
+                        <span>Powered by Finance OS</span>
                     </Link>
                 </div>
             </aside>
 
             <main className="flex-1 min-w-0 md:ml-60 ml-0 mt-14 md:mt-0">
-                {/* Desktop topbar — theme toggle lives here */}
+                {/* Desktop topbar — global search trigger + theme toggle */}
                 <div className="hidden md:flex sticky top-0 z-30 h-14 px-6 lg:px-10 items-center justify-end gap-3 border-b border-[var(--border-default)] bg-[var(--bg-page)]/85 backdrop-blur">
+                    <button
+                        onClick={() => window.dispatchEvent(new Event("command-palette:open"))}
+                        className="flex items-center gap-2 h-8 pl-3 pr-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[12.5px] text-[var(--text-subtle)] hover:border-[var(--accent-edge)] hover:text-[var(--text-muted)] transition-colors cursor-pointer w-64 justify-between"
+                        aria-label="Open command palette"
+                    >
+                        <span className="flex items-center gap-2 min-w-0">
+                            <FiSearch className="w-3.5 h-3.5 shrink-0" />
+                            <span className="truncate">Search or ask anything…</span>
+                        </span>
+                        <kbd className="h-5 px-1.5 rounded border border-[var(--border-default)] bg-[var(--bg-muted)] text-[10px] font-mono">
+                            ⌘K
+                        </kbd>
+                    </button>
                     <ThemeToggle />
                 </div>
                 <div className="p-6 md:p-10">
@@ -519,8 +543,9 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                 </div>
             </main>
 
-            {/* Floating Ask AI — persists across every dashboard route. */}
-            <AIChatFloating />
+            {/* Global AI surfaces — persist across every dashboard route. */}
+            <CommandPalette />
+            <CopilotPanel />
         </div>
     );
 }

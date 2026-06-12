@@ -107,12 +107,12 @@ function LoginInner() {
                     <Link
                         href="/"
                         className={`flex items-center gap-2 group rounded-sm ${focusRing}`}
-                        aria-label="TaxSync home"
+                        aria-label="Finance OS home"
                     >
                         <span className="w-7 h-7 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-edge)] flex items-center justify-center">
                             <span className="font-mono text-[13px] font-semibold text-[var(--accent)]">Tx</span>
                         </span>
-                        <span className="text-[14px] font-semibold text-[var(--text-primary)] tracking-tight">TaxSync</span>
+                        <span className="text-[14px] font-semibold text-[var(--text-primary)] tracking-tight">Finance OS</span>
                     </Link>
                     <h1 className="text-[22px] font-semibold text-[var(--text-primary)] mt-7 tracking-tight">
                         {mfaToken ? "Two-factor authentication" : "Sign in"}

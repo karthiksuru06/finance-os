@@ -61,6 +61,20 @@ def process_notice_intake(notice_id: int, response_deadline=None) -> None:
         logging.getLogger(__name__).exception(
             "intake classify dispatch failed for notice %d (non-fatal)", notice_id
         )
+    try:
+        from app.tasks.compliance_tasks import index_notice_embeddings
+        index_notice_embeddings.delay(notice_id)
+    except Exception:
+        logging.getLogger(__name__).exception(
+            "intake embedding dispatch failed for notice %d (non-fatal)", notice_id
+        )
+    try:
+        from app.tasks.compliance_tasks import evaluate_workflows_for_notice
+        evaluate_workflows_for_notice.delay(notice_id, "notice_created")
+    except Exception:
+        logging.getLogger(__name__).exception(
+            "intake workflow dispatch failed for notice %d (non-fatal)", notice_id
+        )
     if response_deadline is not None:
         try:
             from app.compliance.services.scheduler import schedule_deadline_alerts
@@ -208,6 +222,21 @@ def transition_notice_status(
         logging.getLogger(__name__).exception(
             "Failed to (re)schedule deadline alerts for notice %d (non-fatal)",
             notice.id,
+        )
+
+    # Workflow engine — notice_status_changed trigger. Inline (status
+    # changes are human-paced and rules are few) but fail-open, and
+    # re-entrancy-guarded inside the engine: a rule's set_status action
+    # re-enters this function without re-firing evaluation.
+    try:
+        from app.compliance.services import workflow_engine
+        workflow_engine.evaluate_event(
+            db, trigger="notice_status_changed", notice=notice
+        )
+    except Exception:
+        import logging
+        logging.getLogger(__name__).exception(
+            "workflow evaluation failed for notice %d (non-fatal)", notice.id
         )
 
     return notice

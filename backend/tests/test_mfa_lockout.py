@@ -47,7 +47,7 @@ def test_secret_encryption_roundtrip():
 def test_provisioning_uri_carries_issuer_and_account():
     uri = mfa_service.provisioning_uri("JBSWY3DPEHPK3PXP", "alice@example.com")
     assert uri.startswith("otpauth://totp/")
-    assert "issuer=TaxSync" in uri
+    assert "issuer=Finance%20OS" in uri  # pyotp percent-encodes the space
 
 
 # ---------------- backup codes ----------------

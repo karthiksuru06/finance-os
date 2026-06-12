@@ -1,4 +1,4 @@
-# TaxSync — Product Context
+# Finance OS — Product Context
 
 **Register:** product (dashboard app). The landing page at `/` is the one brand-register surface.
 

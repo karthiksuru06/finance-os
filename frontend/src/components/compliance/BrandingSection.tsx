@@ -113,7 +113,7 @@ export default function BrandingSection({ client }: Props) {
             <header className="mb-5">
                 <h2 className="microtype">Branding</h2>
                 <p className="text-[12.5px] text-[var(--text-muted)] mt-1">
-                    Show your company logo and details across TaxSync.
+                    Show your company logo and details across Finance OS.
                 </p>
             </header>
 

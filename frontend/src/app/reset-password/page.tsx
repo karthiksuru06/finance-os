@@ -123,7 +123,7 @@ function ResetPasswordInner() {
                         Set a new password
                     </h1>
                     <p className="text-sm text-[var(--text-muted)]">
-                        Choose a new password for your TaxSync account. You
+                        Choose a new password for your Finance OS account. You
                         will be signed in immediately and all other sessions
                         will be revoked.
                     </p>

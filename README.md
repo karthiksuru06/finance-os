@@ -1,4 +1,4 @@
-TaxSync
+Finance OS
 
 **AI-powered document management + compliance tracking system** built for IIIT Hyderabad Production Labs. Upload any document — PDFs, scanned images, DOCX — and the system automatically extracts text via OCR, classifies it using machine learning, and makes it searchable. v2.0 layers a multi-tenant **compliance notice tracking** workflow on top: ingest GST/IT/MCA/RBI/SEBI notices, route through a 4-stage approval pipeline, fire deadline alerts, and export per-client compliance reports.
 
@@ -33,8 +33,8 @@ TaxSync
 - **Notice file upload pipeline** (Phase 9 + v2.0.1) — `POST /notices/{id}/upload` reuses v1.0 storage AND dispatches the Celery OCR/classification task (parity with the regular doc upload), so notice-attached documents transition `PENDING → COMPLETED` automatically
 
 ### v2.1 — Client Branding + BYOK AI (2026-05-08)
-- **Per-tenant client branding** — `compliance_clients` gets `logo_url` (base64 data URL ≤340KB), `website` (https-validated), `address`. New endpoints: `POST /compliance/clients/{id}/logo` (multipart, PNG/JPEG/WEBP only with magic-byte validation, SVG rejected for XSS), `PATCH /compliance/clients/{id}/branding`, `DELETE /compliance/clients/{id}/logo`. Logo + name auto-render in a co-brand cluster bottom-left of the sidebar (above the user cluster) so each tenant sees its own brand alongside TaxSync. Edit at **Compliance → Clients → \<client\> → Branding**.
-- **BYOK AI assistant** (Phase 16) — bring your own Anthropic Claude or Google Gemini key. One row per tenant in `ai_credentials` (Fernet-encrypted via INFRA-06 cipher). Five task surfaces: notice summary + recommended actions, vendor-invoice summary + suggested actions + payment timing. System prompt hard-restricts the AI to Indian regulatory notices, compliance deadlines, vendor invoices, the approval chain, and TaxSync workflow — anything else returns `OUT_OF_SCOPE` (HTTP 422 with friendly toast). Provider adapters use the official `anthropic` SDK and httpx for Gemini's REST API. Settings page at **/dashboard/settings/ai** with Test + Save flow; entry-points on the dashboard quick-action tile, sidebar nav, and per-page AI panels on every notice and invoice. Costs go to the tenant's provider account; TaxSync never bills for AI.
+- **Per-tenant client branding** — `compliance_clients` gets `logo_url` (base64 data URL ≤340KB), `website` (https-validated), `address`. New endpoints: `POST /compliance/clients/{id}/logo` (multipart, PNG/JPEG/WEBP only with magic-byte validation, SVG rejected for XSS), `PATCH /compliance/clients/{id}/branding`, `DELETE /compliance/clients/{id}/logo`. Logo + name auto-render in a co-brand cluster bottom-left of the sidebar (above the user cluster) so each tenant sees its own brand alongside Finance OS. Edit at **Compliance → Clients → \<client\> → Branding**.
+- **BYOK AI assistant** (Phase 16) — bring your own Anthropic Claude or Google Gemini key. One row per tenant in `ai_credentials` (Fernet-encrypted via INFRA-06 cipher). Five task surfaces: notice summary + recommended actions, vendor-invoice summary + suggested actions + payment timing. System prompt hard-restricts the AI to Indian regulatory notices, compliance deadlines, vendor invoices, the approval chain, and Finance OS workflow — anything else returns `OUT_OF_SCOPE` (HTTP 422 with friendly toast). Provider adapters use the official `anthropic` SDK and httpx for Gemini's REST API. Settings page at **/dashboard/settings/ai** with Test + Save flow; entry-points on the dashboard quick-action tile, sidebar nav, and per-page AI panels on every notice and invoice. Costs go to the tenant's provider account; Finance OS never bills for AI.
 - **Vendor invoices rebrand** — the email-driven Bills feature relabeled as "Vendor invoices" everywhere user-visible (sidebar nav, dashboard metrics, dashboard quick action, notice page copy). Data model, APIs, and `/api/email/bills/*` paths unchanged — pure UI/copy. Sidebar icon swapped `FiCreditCard` → `FiClipboard`. Reflects the descope of personal/household-bill positioning per 2026-05-08 client guidance.
 - **Dashboard SSG fix** — `dynamic = 'force-dynamic'` on `app/dashboard/layout.tsx` plus `QueryClientProvider` hoisted from `compliance/layout` to `dashboard/layout`. Fixes a pre-existing `next build` break on auth-gated pages and gives the new sidebar `useQuery` a provider above it on every dashboard route.
 
@@ -312,7 +312,7 @@ npm run dev
 | POST   | `/invoice-actions/{bill_id}` | Action list (mark paid / flag duplicate / escalate) |
 | POST   | `/invoice-timing/{bill_id}` | Payment-timing recommendation + rationale + suggested_payment_date |
 
-The AI is **scope-locked** via the system prompt — anything outside Indian regulatory work, vendor invoices, or TaxSync workflow returns the literal `OUT_OF_SCOPE`, mapped to HTTP 422 with a friendly client-side message.
+The AI is **scope-locked** via the system prompt — anything outside Indian regulatory work, vendor invoices, or Finance OS workflow returns the literal `OUT_OF_SCOPE`, mapped to HTTP 422 with a friendly client-side message.
 
 Permission matrix (84-cell): see `backend/app/compliance/services/permission_registry.py` and `backend/tests/test_compliance_endpoints.py`. Roles: `compliance_head`, `legal_team`, `finance_team`, `auditor`, `ca_consultant`, `staff`, `cfo`.
 
@@ -590,7 +590,7 @@ See `backend/.env.example` for the full list.
 ## Auth & Early-Access Flow
 
 1. Visitor lands on `/`, clicks **Start Beta Trial** → fills the modal → record persisted in `early_access_requests` (status: `pending`).
-2. Admin approves at `/dashboard/admin` → backend mints a 7-day JWT and sends `Your TaxSync Early Access is Approved!` email containing `${FRONTEND_URL}/register?token=<jwt>`.
+2. Admin approves at `/dashboard/admin` → backend mints a 7-day JWT and sends `Your Finance OS Early Access is Approved!` email containing `${FRONTEND_URL}/register?token=<jwt>`.
 3. Invitee clicks the email link → `/register?token=<jwt>` → frontend validates the token via `GET /api/early-access/validate-invite?token=<jwt>` → form pre-fills email + full name (email is read-only).
 4. Invitee chooses username + password → `POST /api/auth/register` → token pair issued → redirected to `/dashboard`.
 5. Existing users sign in via the **Sign in** link in the navbar → `/login`.

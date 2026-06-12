@@ -119,7 +119,7 @@ function AcceptInviteInner() {
                         Set your password
                     </h1>
                     <p className="text-sm text-[var(--text-muted)]">
-                        You were invited to a TaxSync workspace. Choose a
+                        You were invited to a Finance OS workspace. Choose a
                         password to finish setting up your account and sign in.
                     </p>
                 </div>

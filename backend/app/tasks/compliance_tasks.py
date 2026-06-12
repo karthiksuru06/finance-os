@@ -347,3 +347,95 @@ def recompute_all_risk_scores(self) -> dict:
 
     logger.info("recompute_all_risk_scores: dispatched %d notice tasks", dispatched)
     return {"dispatched": dispatched, "open_statuses": list(open_statuses)}
+
+
+@celery_app.task(
+    name="app.tasks.compliance_tasks.index_notice_embeddings",
+    bind=True,
+    max_retries=2,
+    default_retry_delay=120,
+    acks_late=True,
+)
+def index_notice_embeddings(self, notice_id: int) -> dict:
+    """Embed a notice into compliance_knowledge_chunks (semantic search).
+
+    Runs out-of-band because the embedding backend (Ollama/OpenAI) can take
+    hundreds of ms or be down entirely — neither may stall the create-notice
+    request path. knowledge_index_service is fail-open; an unreachable
+    backend logs and returns 0, and the backfill script is the recovery path.
+    """
+    from app.compliance.middleware.tenant_context import (
+        set_tenant_context_for_celery,
+    )
+    from app.compliance.models.notice import ComplianceNotice
+    from app.compliance.services import knowledge_index_service
+    from app.database import SessionLocal
+
+    set_tenant_context_for_celery(client_id=None, user_id=None, cross_mode=True)
+    db = SessionLocal()
+    try:
+        notice = db.get(ComplianceNotice, notice_id)
+        if notice is None:
+            logger.warning("index_notice_embeddings: notice %d not found", notice_id)
+            return {"error": "notice_not_found", "notice_id": notice_id}
+        set_tenant_context_for_celery(
+            client_id=notice.client_id, user_id=None, cross_mode=False
+        )
+        chunks = knowledge_index_service.index_notice(db, notice)
+        return {"notice_id": notice_id, "chunks": chunks}
+    finally:
+        db.close()
+
+
+@celery_app.task(
+    name="app.tasks.compliance_tasks.evaluate_workflows_for_notice",
+    bind=True,
+    max_retries=2,
+    default_retry_delay=60,
+    acks_late=True,
+)
+def evaluate_workflows_for_notice(self, notice_id: int, trigger: str) -> dict:
+    """Run workflow rules for one notice event (notice_created path)."""
+    from app.compliance.middleware.tenant_context import (
+        set_tenant_context_for_celery,
+    )
+    from app.compliance.models.notice import ComplianceNotice
+    from app.compliance.services import workflow_engine
+    from app.database import SessionLocal
+
+    set_tenant_context_for_celery(client_id=None, user_id=None, cross_mode=True)
+    db = SessionLocal()
+    try:
+        notice = db.get(ComplianceNotice, notice_id)
+        if notice is None:
+            return {"error": "notice_not_found", "notice_id": notice_id}
+        set_tenant_context_for_celery(
+            client_id=notice.client_id, user_id=None, cross_mode=False
+        )
+        runs = workflow_engine.evaluate_event(db, trigger=trigger, notice=notice)
+        return {"notice_id": notice_id, "trigger": trigger, "runs": len(runs)}
+    finally:
+        db.close()
+
+
+@celery_app.task(
+    name="app.tasks.compliance_tasks.workflow_deadline_sweep",
+    bind=True,
+    acks_late=True,
+)
+def workflow_deadline_sweep(self) -> dict:
+    """Daily deadline_within sweep across all tenants (Celery beat)."""
+    from app.compliance.middleware.tenant_context import (
+        set_tenant_context_for_celery,
+    )
+    from app.compliance.services import workflow_engine
+    from app.database import SessionLocal
+
+    set_tenant_context_for_celery(client_id=None, user_id=None, cross_mode=True)
+    db = SessionLocal()
+    try:
+        fired = workflow_engine.run_deadline_sweep(db)
+        logger.info("workflow_deadline_sweep: fired %d runs", fired)
+        return {"fired": fired}
+    finally:
+        db.close()

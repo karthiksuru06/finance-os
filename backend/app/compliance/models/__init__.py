@@ -61,8 +61,15 @@ from app.compliance.models.response import (  # noqa: F401
 )
 # Phase 16 — BYOK AI credentials (one row per compliance_client)
 from app.compliance.models.ai_credential import AICredential  # noqa: F401
+# Semantic search — embedded knowledge chunks (migration 0044)
+from app.compliance.models.knowledge_chunk import KnowledgeChunk  # noqa: F401
+# Workflow automation engine (migration 0045)
+from app.compliance.models.workflow import WorkflowRule, WorkflowRun  # noqa: F401
 
 __all__ = [
+    "KnowledgeChunk",
+    "WorkflowRule",
+    "WorkflowRun",
     "Client",
     "ClientRegistration",
     "ClientMembership",

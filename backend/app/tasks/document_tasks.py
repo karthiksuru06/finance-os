@@ -374,6 +374,31 @@ def process_document_task(self, document_id: int):
         doc.status = DocumentStatus.COMPLETED
         db.commit()
 
+        # Semantic search ingestion — embed the OCR text into
+        # compliance_knowledge_chunks. Fail-open inside the service (a dead
+        # embedding backend must not fail document processing), and placed
+        # after the business commit because the service commits its own
+        # chunk transaction. The 0044 RLS WITH CHECK requires app.user_id
+        # to match owner_user_id, so set the owner's tenant context for the
+        # insert and restore the task's default (empty) context after.
+        try:
+            from app.compliance.middleware.tenant_context import (
+                set_tenant_context_for_celery,
+            )
+            from app.compliance.services import knowledge_index_service
+
+            set_tenant_context_for_celery(
+                client_id=None, user_id=doc.user_id, cross_mode=False
+            )
+            try:
+                knowledge_index_service.index_document(db, doc)
+            finally:
+                set_tenant_context_for_celery(
+                    client_id=None, user_id=None, cross_mode=False
+                )
+        except Exception:
+            logger.warning("document_embedding_failed", document_id=document_id)
+
         # Phase 17 — when this document is attached to a compliance notice,
         # run LLM field extraction so the notice form gets pre-populated.
         # Non-fatal: a failure leaves extraction_status='failed' and the

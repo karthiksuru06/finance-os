@@ -56,7 +56,7 @@ export default function ProfilePage() {
             icon: FiCpu,
             title: "AI assistant",
             description:
-                "Bring your own Claude or Gemini key. Summaries and actions stay scoped to TaxSync work only.",
+                "Bring your own Claude or Gemini key. Summaries and actions stay scoped to Finance OS work only.",
             cta: "Configure AI",
         },
     ];

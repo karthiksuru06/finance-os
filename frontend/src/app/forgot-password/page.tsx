@@ -22,7 +22,7 @@ export default function ForgotPasswordPage() {
     const submit = async () => {
         const trimmed = email.trim();
         if (!trimmed || !trimmed.includes("@")) {
-            toast.error("Enter the email address on your TaxSync account");
+            toast.error("Enter the email address on your Finance OS account");
             return;
         }
         setSubmitting(true);
@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
                     </h1>
                     <p className="text-sm text-[var(--text-muted)]">
                         Enter the email on your account. If it matches a local
-                        TaxSync account, a reset link expiring in 15 minutes
+                        Finance OS account, a reset link expiring in 15 minutes
                         will land in your inbox.
                     </p>
                 </div>

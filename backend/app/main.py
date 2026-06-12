@@ -76,8 +76,9 @@ app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     description=(
-        "AI-powered Smart Document Management System that automatically "
-        "organizes documents using ML classification, OCR, and intelligent search."
+        "Finance OS — the AI-powered compliance and finance operations "
+        "platform: regulatory notices, deadlines, documents, semantic search, "
+        "multi-agent copilot and workflow automation."
     ),
     docs_url="/docs" if settings.DEBUG else None,
     redoc_url="/redoc" if settings.DEBUG else None,
@@ -166,6 +167,8 @@ from app.compliance.routers import (  # noqa: E402  (intentional grouping with v
     audit as compliance_audit,
     calendar as compliance_calendar,
     clients as compliance_clients,
+    copilot as compliance_copilot,
+    graph as compliance_graph,
     memberships as compliance_memberships,
     notice_types as compliance_notice_types,
     notices as compliance_notices,
@@ -175,6 +178,7 @@ from app.compliance.routers import (  # noqa: E402  (intentional grouping with v
     responses as compliance_responses,
     review_queue as compliance_review_queue,
     search as compliance_search,
+    workflows as compliance_workflows,
 )
 
 app.include_router(compliance_clients.router, prefix="/api/compliance")
@@ -196,6 +200,9 @@ app.include_router(compliance_notice_types.router, prefix="/api/compliance")
 app.include_router(compliance_regulatory_calendar.router, prefix="/api/compliance")
 # Phase 16 — BYOK AI surface (notice + invoice summaries / actions / timing)
 app.include_router(compliance_ai.router, prefix="/api/compliance")
+app.include_router(compliance_copilot.router, prefix="/api/compliance")
+app.include_router(compliance_graph.router, prefix="/api/compliance")
+app.include_router(compliance_workflows.router, prefix="/api/compliance")
 
 # Phase 15 — Gmail MCP integration routers (Plan 15-05 Wave 4).
 # All seven mount under /api/email. Every endpoint composes

@@ -1,1 +1,1 @@
-# Smart Document Management System - Backend
+# Finance OS - Backend

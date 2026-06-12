@@ -16,9 +16,13 @@ import {
     FiBriefcase,
     FiArrowUpRight,
     FiCpu,
+    FiGitBranch,
+    FiSearch,
+    FiZap,
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
+import { useCopilot } from "@/stores/copilotStore";
 
 import { documentsApi } from "@/lib/api";
 import { Skeleton, StatusBadge } from "@/components";
@@ -172,6 +176,41 @@ export default function DashboardPage() {
                     )}
                 </div>
             </header>
+
+            {/* ── AI command strip — fastest path into the intelligence
+                 surfaces: palette, copilot, automations, graph. Pure
+                 launchers, no extra data fetching. ─────────────────── */}
+            <section aria-label="AI command strip" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <button
+                    onClick={() => window.dispatchEvent(new Event("command-palette:open"))}
+                    className="tile p-4 text-left cursor-pointer"
+                >
+                    <span className="flex items-center justify-between">
+                        <FiSearch className="w-4 h-4 text-[var(--accent)]" />
+                        <kbd className="h-5 px-1.5 rounded border border-[var(--border-default)] bg-[var(--bg-muted)] text-[10px] font-mono text-[var(--text-subtle)]">⌘K</kbd>
+                    </span>
+                    <span className="block mt-3 text-[13.5px] font-semibold text-[var(--text-primary)]">Search everything</span>
+                    <span className="block mt-0.5 text-[11.5px] text-[var(--text-muted)]">Hybrid keyword + semantic</span>
+                </button>
+                <button
+                    onClick={() => useCopilot.getState().openPanel()}
+                    className="tile p-4 text-left cursor-pointer"
+                >
+                    <FiCpu className="w-4 h-4 text-[var(--accent)]" />
+                    <span className="block mt-3 text-[13.5px] font-semibold text-[var(--text-primary)]">Ask the Copilot</span>
+                    <span className="block mt-0.5 text-[11.5px] text-[var(--text-muted)]">8 agents, cited answers</span>
+                </button>
+                <Link href="/dashboard/workflows" className="tile p-4 cursor-pointer block">
+                    <FiZap className="w-4 h-4 text-[var(--accent)]" />
+                    <span className="block mt-3 text-[13.5px] font-semibold text-[var(--text-primary)]">Automate triage</span>
+                    <span className="block mt-0.5 text-[11.5px] text-[var(--text-muted)]">Workflow rules + runs</span>
+                </Link>
+                <Link href="/dashboard/graph" className="tile p-4 cursor-pointer block">
+                    <FiGitBranch className="w-4 h-4 text-[var(--accent)]" />
+                    <span className="block mt-3 text-[13.5px] font-semibold text-[var(--text-primary)]">Knowledge graph</span>
+                    <span className="block mt-0.5 text-[11.5px] text-[var(--text-muted)]">See how it all connects</span>
+                </Link>
+            </section>
 
             {/* ── Metric cards ────────────────────────────────────── */}
             <section
@@ -353,7 +392,7 @@ export default function DashboardPage() {
                     <ActionTile
                         icon={FiUpload}
                         title="Upload document"
-                        description="Drop a PDF, image, or scan and let TaxSync auto-classify it."
+                        description="Drop a PDF, image, or scan and let Finance OS auto-classify it."
                         href="/dashboard/upload"
                         tint="var(--accent)"
                     />
@@ -374,7 +413,7 @@ export default function DashboardPage() {
                     <ActionTile
                         icon={FiCpu}
                         title="Ask AI"
-                        description="Bring your own Claude or Gemini key. Summaries + actions, scoped to TaxSync only."
+                        description="Bring your own Claude or Gemini key. Summaries + actions, scoped to Finance OS only."
                         href="/dashboard/settings/ai"
                         tint="#7c3aed"
                     />

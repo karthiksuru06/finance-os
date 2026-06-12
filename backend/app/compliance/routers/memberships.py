@@ -59,7 +59,7 @@ def add_member(
     """Add a team member to a client (CLIENT-05 team step).
 
     Resolution rule (see services/invitation_service.py):
-      * payload.email + existing TaxSync account  -> attach membership
+      * payload.email + existing Finance OS account  -> attach membership
       * payload.email + no account                -> create pending User
                                                      + send accept-invite email
       * payload.user_id                           -> attach by ID (legacy)

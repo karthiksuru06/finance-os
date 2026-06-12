@@ -1,7 +1,7 @@
 """Tenant-team invitation service.
 
 When an admin (or compliance_head) adds a team member to a client, the
-caller may not know whether the invitee already has a TaxSync account.
+caller may not know whether the invitee already has a Finance OS account.
 This module hides the resolution rule:
 
   - If the email belongs to an existing User row, return that user.id.

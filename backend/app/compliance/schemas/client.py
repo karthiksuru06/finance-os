@@ -76,7 +76,7 @@ class MembershipCreate(BaseModel):
     /clients/{id}/memberships.
 
     Provide exactly one of `email` or `user_id`. `email` is the
-    preferred form: if the invitee does not yet have a TaxSync account,
+    preferred form: if the invitee does not yet have a Finance OS account,
     the backend will pre-create a pending User row and email them an
     accept-invite link. `user_id` is kept as an escape hatch for tools
     that already know the numeric ID (e.g., the auto-add of the

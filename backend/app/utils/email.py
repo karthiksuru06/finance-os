@@ -85,11 +85,11 @@ def send_approval_email(to_email: str, full_name: str, invitation_token: str) ->
     html = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
         <div style="text-align: center; margin-bottom: 32px;">
-            <h1 style="font-size: 20px; font-weight: 600; color: #111; margin: 0;">TaxSync</h1>
+            <h1 style="font-size: 20px; font-weight: 600; color: #111; margin: 0;">Finance OS</h1>
         </div>
         <p style="color: #555; font-size: 14px; line-height: 1.6;">Hi {full_name},</p>
         <p style="color: #555; font-size: 14px; line-height: 1.6;">
-            Great news! Your early access request for <strong style="color: #111;">TaxSync</strong> has been approved.
+            Great news! Your early access request for <strong style="color: #111;">Finance OS</strong> has been approved.
         </p>
         <div style="text-align: center; margin: 32px 0;">
             <a href="{registration_url}" style="display: inline-block; padding: 12px 32px; background: #111; color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; border-radius: 6px;">
@@ -100,11 +100,11 @@ def send_approval_email(to_email: str, full_name: str, invitation_token: str) ->
             This invitation link expires in 7 days. If you didn't request access, you can safely ignore this email.
         </p>
         <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;" />
-        <p style="color: #bbb; font-size: 11px; text-align: center;">TaxSync &mdash; AI-powered tax compliance intelligence</p>
+        <p style="color: #bbb; font-size: 11px; text-align: center;">Finance OS &mdash; AI-powered tax compliance intelligence</p>
     </div>
     """
 
-    return send_email(to_email, "Your TaxSync Early Access is Approved!", html)
+    return send_email(to_email, "Your Finance OS Early Access is Approved!", html)
 
 
 def send_tenant_invite_email(
@@ -137,12 +137,12 @@ def send_tenant_invite_email(
     html = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
         <div style="text-align: center; margin-bottom: 32px;">
-            <h1 style="font-size: 20px; font-weight: 600; color: #111; margin: 0;">TaxSync</h1>
+            <h1 style="font-size: 20px; font-weight: 600; color: #111; margin: 0;">Finance OS</h1>
         </div>
         <p style="color: #555; font-size: 14px; line-height: 1.6;">Hi {invitee_name},</p>
         <p style="color: #555; font-size: 14px; line-height: 1.6;">
             <strong style="color: #111;">{inviter_name}</strong> invited you to join
-            <strong style="color: #111;">{client_name}</strong> on TaxSync, the AI-powered tax compliance workspace.
+            <strong style="color: #111;">{client_name}</strong> on Finance OS, the AI-powered tax compliance workspace.
         </p>
         <div style="text-align: center; margin: 32px 0;">
             <a href="{accept_url}" style="display: inline-block; padding: 12px 32px; background: #111; color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; border-radius: 6px;">
@@ -153,13 +153,13 @@ def send_tenant_invite_email(
             This link expires in 7 days. After you click it, you will set your password and be signed in automatically.
         </p>
         <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;" />
-        <p style="color: #bbb; font-size: 11px; text-align: center;">TaxSync, AI-powered tax compliance intelligence</p>
+        <p style="color: #bbb; font-size: 11px; text-align: center;">Finance OS, AI-powered tax compliance intelligence</p>
     </div>
     """
 
     return send_email(
         to_email,
-        f"You are invited to join {client_name} on TaxSync",
+        f"You are invited to join {client_name} on Finance OS",
         html,
     )
 
@@ -190,11 +190,11 @@ def send_password_reset_email(
     html = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
         <div style="text-align: center; margin-bottom: 32px;">
-            <h1 style="font-size: 20px; font-weight: 600; color: #111; margin: 0;">TaxSync</h1>
+            <h1 style="font-size: 20px; font-weight: 600; color: #111; margin: 0;">Finance OS</h1>
         </div>
         <p style="color: #555; font-size: 14px; line-height: 1.6;">Hi {safe_name},</p>
         <p style="color: #555; font-size: 14px; line-height: 1.6;">
-            We received a request to reset the password on your TaxSync account. Click the button below to choose a new one.
+            We received a request to reset the password on your Finance OS account. Click the button below to choose a new one.
         </p>
         <div style="text-align: center; margin: 32px 0;">
             <a href="{reset_url}" style="display: inline-block; padding: 12px 32px; background: #111; color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; border-radius: 6px;">
@@ -205,11 +205,11 @@ def send_password_reset_email(
             This link expires in 15 minutes and can only be used once. If you did not request this reset, you can safely ignore this email; your password will not change.
         </p>
         <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;" />
-        <p style="color: #bbb; font-size: 11px; text-align: center;">TaxSync, AI-powered tax compliance intelligence</p>
+        <p style="color: #bbb; font-size: 11px; text-align: center;">Finance OS, AI-powered tax compliance intelligence</p>
     </div>
     """
 
-    ok = send_email(to_email, "Reset your TaxSync password", html)
+    ok = send_email(to_email, "Reset your Finance OS password", html)
     if not ok:
         # Email delivery failed (Resend sandbox restriction, SMTP not
         # configured, transient outage, etc.). The user is locked out
@@ -239,19 +239,19 @@ def send_rejection_email(to_email: str, full_name: str, note: str | None = None)
     html = f"""
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
         <div style="text-align: center; margin-bottom: 32px;">
-            <h1 style="font-size: 20px; font-weight: 600; color: #111; margin: 0;">TaxSync</h1>
+            <h1 style="font-size: 20px; font-weight: 600; color: #111; margin: 0;">Finance OS</h1>
         </div>
         <p style="color: #555; font-size: 14px; line-height: 1.6;">Hi {full_name},</p>
         <p style="color: #555; font-size: 14px; line-height: 1.6;">
-            Thank you for your interest in TaxSync. Unfortunately, we're unable to approve your early access request at this time.
+            Thank you for your interest in Finance OS. Unfortunately, we're unable to approve your early access request at this time.
         </p>
         {note_html}
         <p style="color: #555; font-size: 14px; line-height: 1.6;">
             You're welcome to apply again in the future.
         </p>
         <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;" />
-        <p style="color: #bbb; font-size: 11px; text-align: center;">TaxSync &mdash; AI-powered tax compliance intelligence</p>
+        <p style="color: #bbb; font-size: 11px; text-align: center;">Finance OS &mdash; AI-powered tax compliance intelligence</p>
     </div>
     """
 
-    return send_email(to_email, "TaxSync Early Access Update", html)
+    return send_email(to_email, "Finance OS Early Access Update", html)

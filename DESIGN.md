@@ -1,4 +1,4 @@
-# TaxSync Design System — "Ledger Ink"
+# Finance OS Design System — "Ledger Ink"
 
 The institutional confidence of a well-kept ledger: warm paper, green ink, precise numerals.
 Light-first (a CA triaging notices in a bright office at 11am); dark mode is a warm-charcoal
@@ -70,3 +70,29 @@ elastic, no scale-on-hover that shifts layout.
 Sentence case everywhere (buttons, titles, labels). Copy earns its place: no restated headings.
 Numbers formatted: ₹ with Indian digit grouping, dates as `12 Jun 2026`, deadlines as relative
 ("due in 6 days") with absolute on hover/secondary line.
+
+---
+
+## v4 addendum — the landing register & AI surfaces (2026-06-12)
+
+The marketing surface at `/` runs a deliberately DIFFERENT register from the
+app: "midnight ledger" — dark ink (`.landing-root` scoped tokens), serif
+display headlines, ONE gradient-text moment per viewport, and translucent
+`.landing-card` panels. These remain **banned inside the dashboard**; the
+contrast is the point — the product opens on warm paper, so signing in
+feels like the lights coming on. All landing styles are scoped under
+`.landing-root` and cannot leak into app surfaces.
+
+New app-register components (all token-native, both themes):
+
+- **Command palette** (`.cmdk-*`): ⌘K, bordered elevated panel, accent-soft
+  selection — no glass, no gradients.
+- **Copilot panel**: right dock, `.copilot-markdown` typography, citation
+  chips in accent-soft, tool-trace microtype. Out-of-scope answers render
+  on `--warning-soft`, never danger.
+- **Knowledge graph**: node colors map to the semantic palette (client =
+  accent, authority = info, notice = warning, document = success, user =
+  danger); risk rings only on critical/high.
+- Motion: framer-motion surfaces wrap in `MotionConfig reducedMotion="user"`
+  so JS-driven springs honor `prefers-reduced-motion` (the global CSS rule
+  only covers CSS transitions).

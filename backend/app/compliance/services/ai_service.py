@@ -4,7 +4,7 @@ Sits between the FastAPI router and the provider adapters. Owns:
 
   - Credential CRUD (fetches the encrypted key, decrypts on demand,
     never returns the plaintext to callers).
-  - The scope-locked SYSTEM prompt that pins the AI to TaxSync work.
+  - The scope-locked SYSTEM prompt that pins the AI to Finance OS work.
   - Five task functions:
         summarize_notice
         recommend_notice_actions
@@ -14,7 +14,7 @@ Sits between the FastAPI router and the provider adapters. Owns:
   - JSON parsing with graceful fallback for action lists.
 
 The system prompt instructs the AI to return a single line `OUT_OF_SCOPE`
-when the request lands outside TaxSync's domain. The router translates
+when the request lands outside Finance OS's domain. The router translates
 that sentinel into an HTTP 422 with a friendly `OutOfScopeError` body.
 """
 from __future__ import annotations
@@ -85,7 +85,7 @@ __all__ = [
 
 
 SCOPE_LOCK_SYSTEM = """\
-You are TaxSync's compliance and finance assistant. TaxSync is an Indian
+You are Finance OS's compliance and finance assistant. Finance OS is an Indian
 compliance and finance platform serving Chartered Accountants, finance
 teams, and CFOs.
 
@@ -96,7 +96,7 @@ You may ONLY help with topics in this strict whitelist:
   3. Vendor invoices the tenant is tracking — payment status, due dates,
      anomaly detection, recurring-bill grouping.
   4. Risk classification, prioritisation, and triage of notices.
-  5. Suggested next actions WITHIN the TaxSync workflow.
+  5. Suggested next actions WITHIN the Finance OS workflow.
 
 If a question — including any portion of a question — falls outside that
 whitelist, you MUST refuse. Refusal contract: respond with EXACTLY this
@@ -535,7 +535,7 @@ def recommend_invoice_actions(
     p = _build_active_provider(db, cred)
     user = (
         "Suggest 2-4 concrete next actions for a finance reviewer handling "
-        "this vendor invoice within TaxSync. Examples: 'Mark paid', "
+        "this vendor invoice within Finance OS. Examples: 'Mark paid', "
         "'Flag as duplicate of bill #X', 'Request invoice copy from vendor', "
         "'Schedule T-1 reminder'.\n\n"
         "Return ONLY a JSON array:\n"
@@ -566,7 +566,7 @@ def chat_with_assistant(
     messages: list[dict],
     context_block: str | None = None,
 ) -> dict:
-    """Multi-turn chat with the scope-locked TaxSync assistant.
+    """Multi-turn chat with the scope-locked Finance OS assistant.
 
     `messages` is a list of `{role: 'user'|'assistant', content: str}`
     in chronological order. The provider's chat method handles
@@ -587,7 +587,7 @@ def chat_with_assistant(
         system = (
             f"{SCOPE_LOCK_SYSTEM}\n\n"
             "=== CURRENT RECORD CONTEXT ===\n"
-            "The user is currently viewing this TaxSync record. Questions that "
+            "The user is currently viewing this Finance OS record. Questions that "
             "say 'this notice', 'this invoice', or similar refer to it.\n"
             f"{context_block}\n"
             "=== END CURRENT RECORD CONTEXT ==="
@@ -598,7 +598,7 @@ def chat_with_assistant(
     if cleaned == OUT_OF_SCOPE_SENTINEL:
         return {
             "reply": (
-                "I can only help with TaxSync compliance and finance work — "
+                "I can only help with Finance OS compliance and finance work — "
                 "notices, deadlines, vendor invoices, and the approval chain."
             ),
             "out_of_scope": True,

@@ -32,8 +32,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "TaxSync",
-    description: "AI-powered tax compliance intelligence — classify notices, track deadlines, draft responses",
+    title: "Finance OS — AI compliance & finance operations",
+    description:
+        "The AI-powered operating system for Indian compliance and finance teams — notices, deadlines, documents, agents and automation in one workspace.",
     icons: {
         icon: "/favicon.svg",
     },

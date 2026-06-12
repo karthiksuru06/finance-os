@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * TaxSync — "Ledger Ink" design system (v3)
+ * Finance OS — "Ledger Ink" design system (v4)
  *
  * The institutional confidence of a well-kept ledger: warm paper, green ink,
  * precise numerals. Light-first; dark mode is a warm-charcoal sibling
@@ -264,4 +264,206 @@ body > * { position: relative; z-index: 1; }
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* ───────────────────────────────────────────────────────────
+ * v4 — Command palette (cmdk)
+ * ─────────────────────────────────────────────────────────── */
+.cmdk-group [cmdk-group-heading] {
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    color: var(--text-subtle);
+    padding: 8px 10px 4px;
+}
+.cmdk-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+.cmdk-item[data-selected="true"] {
+    background: var(--accent-soft);
+    color: var(--text-primary);
+}
+
+/* ───────────────────────────────────────────────────────────
+ * v4 — Copilot markdown body
+ * ─────────────────────────────────────────────────────────── */
+.copilot-markdown p { margin: 0 0 8px; }
+.copilot-markdown p:last-child { margin-bottom: 0; }
+.copilot-markdown ul, .copilot-markdown ol { margin: 4px 0 8px; padding-left: 18px; }
+.copilot-markdown ul { list-style: disc; }
+.copilot-markdown ol { list-style: decimal; }
+.copilot-markdown li { margin: 2px 0; }
+.copilot-markdown strong { font-weight: 600; color: var(--text-primary); }
+.copilot-markdown h1, .copilot-markdown h2, .copilot-markdown h3 {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 10px 0 4px;
+}
+.copilot-markdown code {
+    font-size: 11.5px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 1px 4px;
+}
+.copilot-markdown pre {
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 8px 10px;
+    overflow-x: auto;
+    margin: 6px 0 8px;
+}
+.copilot-markdown pre code { background: none; border: none; padding: 0; }
+.copilot-markdown table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 8px;
+    font-size: 12px;
+}
+.copilot-markdown th, .copilot-markdown td {
+    border: 1px solid var(--border-default);
+    padding: 4px 8px;
+    text-align: left;
+}
+.copilot-markdown th {
+    background: var(--bg-muted);
+    font-weight: 600;
+}
+.copilot-markdown a { color: var(--accent); text-decoration: underline; }
+.copilot-markdown blockquote {
+    border-left: 2px solid var(--accent-edge);
+    padding-left: 10px;
+    color: var(--text-muted);
+    margin: 6px 0 8px;
+}
+
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* ───────────────────────────────────────────────────────────
+ * v4 — Landing (Finance OS marketing surface, dark register)
+ * The landing intentionally runs darker than the app: midnight
+ * ink with the same emerald accent family, so the product feels
+ * calmer the moment you sign in.
+ * ─────────────────────────────────────────────────────────── */
+.landing-root {
+    --ink-0: oklch(0.145 0.012 160);
+    --ink-1: oklch(0.175 0.014 160);
+    --ink-2: oklch(0.215 0.016 160);
+    --ink-border: oklch(0.30 0.02 160);
+    --ink-text: oklch(0.95 0.008 95);
+    --ink-text-dim: oklch(0.74 0.012 130);
+    --ink-text-faint: oklch(0.58 0.012 130);
+    --ink-accent: oklch(0.82 0.14 168);
+    --ink-gold: oklch(0.85 0.1 90);
+    background: var(--ink-0);
+    color: var(--ink-text);
+    font-size: 15px;
+}
+.landing-display {
+    font-family: var(--font-display), 'Newsreader', Georgia, serif;
+    letter-spacing: -0.02em;
+}
+.landing-grad-text {
+    background: linear-gradient(95deg, oklch(0.96 0.01 95) 20%, oklch(0.82 0.14 168) 55%, oklch(0.85 0.1 90) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.landing-aurora {
+    position: absolute;
+    inset: -20% -10% auto;
+    height: 70vh;
+    background:
+        radial-gradient(38% 50% at 22% 30%, oklch(0.45 0.12 168 / 0.34), transparent 70%),
+        radial-gradient(30% 42% at 75% 18%, oklch(0.5 0.1 90 / 0.2), transparent 70%),
+        radial-gradient(45% 55% at 55% 60%, oklch(0.35 0.1 200 / 0.22), transparent 72%);
+    filter: blur(48px);
+    pointer-events: none;
+}
+.landing-grid-lines {
+    background-image:
+        linear-gradient(to right, oklch(1 0 0 / 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, oklch(1 0 0 / 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(80% 60% at 50% 0%, black 30%, transparent 100%);
+}
+.landing-card {
+    background: oklch(0.19 0.014 160 / 0.72);
+    border: 1px solid oklch(0.32 0.02 160 / 0.6);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    transition: border-color 240ms ease, transform 240ms ease, box-shadow 240ms ease;
+}
+.landing-card:hover {
+    border-color: oklch(0.82 0.14 168 / 0.45);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 50px -18px oklch(0.82 0.14 168 / 0.22);
+}
+.landing-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid oklch(0.82 0.14 168 / 0.35);
+    background: oklch(0.82 0.14 168 / 0.08);
+    color: var(--ink-accent);
+    font-size: 12px;
+    font-weight: 500;
+}
+.landing-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 10px;
+    background: var(--ink-accent);
+    color: oklch(0.16 0.02 168);
+    font-weight: 600;
+    font-size: 14.5px;
+    transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+    box-shadow: 0 8px 28px -10px oklch(0.82 0.14 168 / 0.5);
+}
+.landing-btn-primary:hover { transform: translateY(-1px); opacity: 0.94; }
+.landing-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    border: 1px solid var(--ink-border);
+    color: var(--ink-text-dim);
+    font-weight: 500;
+    font-size: 14.5px;
+    transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+.landing-btn-ghost:hover {
+    border-color: oklch(0.82 0.14 168 / 0.5);
+    color: var(--ink-text);
+    background: oklch(0.82 0.14 168 / 0.06);
+}
+.landing-kbd {
+    font-family: var(--font-plex-mono), monospace;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--ink-border);
+    background: var(--ink-1);
+    color: var(--ink-text-dim);
 }
