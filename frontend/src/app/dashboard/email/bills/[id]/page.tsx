@@ -249,7 +249,7 @@ export default function BillDetailPage() {
                         onClick={() => setShowPaid(true)}
                         className="
                             inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px]
-                            bg-[var(--accent)] text-white font-medium
+                            bg-[var(--accent)] text-[var(--accent-contrast)] font-medium
                             hover:bg-[var(--accent-strong)] transition-colors
                         "
                     >

@@ -63,7 +63,7 @@ export function WizardLayout({ children }: { children: ReactNode }) {
                                         isComplete
                                             ? "bg-[var(--success)] text-white"
                                             : isCurrent
-                                            ? "bg-[var(--accent)] text-white"
+                                            ? "bg-[var(--accent)] text-[var(--accent-contrast)]"
                                             : "border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
                                     }
                                     ${canClick ? "cursor-pointer hover:opacity-80" : "cursor-default"}

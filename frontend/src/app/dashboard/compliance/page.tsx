@@ -219,7 +219,7 @@ export default function ComplianceDashboardPage() {
                             className="
                                 inline-flex items-center gap-2 h-10 px-4 rounded-md
                                 bg-[var(--accent)] hover:bg-[var(--accent-strong)]
-                                text-[14px] font-medium text-white
+                                text-[14px] font-medium text-[var(--accent-contrast)]
                                 transition-colors duration-150 cursor-pointer
                                 shadow-sm
                             "
@@ -688,7 +688,7 @@ function EmptyNoticesState() {
                     className="
                         inline-flex items-center gap-2 h-10 px-4 rounded-md
                         bg-[var(--accent)] hover:bg-[var(--accent-strong)]
-                        text-[14px] font-medium text-white
+                        text-[14px] font-medium text-[var(--accent-contrast)]
                         transition-colors duration-150 cursor-pointer
                         shadow-sm
                     "

@@ -165,7 +165,7 @@ export function ActivityTimeline({ noticeId }: Props) {
                     <button
                         type="submit"
                         disabled={!note.trim() || addNote.isPending}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[var(--accent)] text-white text-[12px] font-medium hover:bg-[var(--accent-strong)] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-[12px] font-medium hover:bg-[var(--accent-strong)] disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
                     >
                         <FiSend className="w-3.5 h-3.5" />
                         {addNote.isPending ? "Saving…" : "Save note"}

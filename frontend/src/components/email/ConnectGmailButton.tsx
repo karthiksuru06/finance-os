@@ -101,7 +101,7 @@ export default function ConnectGmailButton({ credential, onChange }: Props) {
                     disabled={busy}
                     className="
                         shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-md
-                        bg-[var(--accent)] text-white text-[13px] font-medium
+                        bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] font-medium
                         hover:bg-[var(--accent-strong)]
                         disabled:opacity-50 disabled:cursor-not-allowed
                         transition-colors duration-150

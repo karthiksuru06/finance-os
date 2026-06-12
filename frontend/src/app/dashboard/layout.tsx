@@ -18,6 +18,7 @@ import { CopilotPanel } from "@/components/CopilotPanel";
 import { UserMenu } from "@/components/UserMenu";
 import { useCurrentClient } from "@/stores/currentClientStore";
 import { complianceApi } from "@/lib/api/compliance";
+import { copilotApi } from "@/lib/api/copilot";
 import type { ClientDetail } from "@/types/compliance";
 import {
     FiHome,
@@ -162,11 +163,13 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     // Keyed to the same queryKey + queryFn the destination page uses, so the
     // click is a cache hit, not a duplicate fetch.
     const prefetchByHref: Record<string, () => void> = {
-        "/dashboard": () =>
+        "/dashboard": () => {
+            if (activeClientId === null && !crossClientMode) return;
             void queryClient.prefetchQuery({
-                queryKey: ["dashboard", "stats"],
-                queryFn: () => documentsApi.getStats().then((r) => r.data),
-            }),
+                queryKey: ["command-center", activeClientId, crossClientMode],
+                queryFn: () => copilotApi.commandCenter().then((r) => r.data),
+            });
+        },
         "/dashboard/documents": () =>
             void queryClient.prefetchQuery({
                 queryKey: ["documents", "all"],
@@ -398,7 +401,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                                     />
                                 </span>
                             ) : (
-                                <span className="w-8 h-8 rounded-md bg-[var(--accent)] flex items-center justify-center text-[12px] font-semibold text-white shrink-0 shadow-sm">
+                                <span className="w-8 h-8 rounded-md bg-[var(--accent)] flex items-center justify-center text-[12px] font-semibold text-[var(--accent-contrast)] shrink-0 shadow-sm">
                                     {activeClient.name?.[0]?.toUpperCase() || "C"}
                                 </span>
                             )}

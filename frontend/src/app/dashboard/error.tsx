@@ -19,7 +19,7 @@ export default function DashboardError({ error, reset }: { error: Error & { dige
                 <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">Something went wrong</h2>
                 <p className="text-sm text-[var(--text-muted)] mb-6">An error occurred while loading this page.</p>
                 <div className="flex items-center justify-center gap-3">
-                    <button onClick={reset} className="px-4 py-2 text-sm font-medium bg-[var(--accent)] text-white rounded-md hover:bg-[var(--accent-strong)] transition-colors cursor-pointer">
+                    <button onClick={reset} className="px-4 py-2 text-sm font-medium bg-[var(--accent)] text-[var(--accent-contrast)] rounded-md hover:bg-[var(--accent-strong)] transition-colors cursor-pointer">
                         Try again
                     </button>
                     <Link href="/dashboard" className="px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-default)] rounded-md hover:bg-[var(--bg-hover)] transition-colors">

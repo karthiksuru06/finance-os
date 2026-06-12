@@ -121,7 +121,41 @@ export type WorkflowRuleInput = Omit<
     "id" | "created_by_user_id" | "last_run_at" | "created_at"
 >;
 
+export interface NoticeBrief {
+    id: number;
+    notice_number: string;
+    authority: string;
+    status: string;
+    risk_tier: string | null;
+    response_deadline: string | null;
+    days_left: number | null;
+    overdue: boolean;
+    total_liability: string | null;
+}
+
+export interface CommandCenterData {
+    as_of: string;
+    open_total: number;
+    counts: {
+        by_status: Record<string, number>;
+        by_risk_tier: Record<string, number>;
+        by_authority: Record<string, number>;
+    };
+    pipeline: Array<{ status: string; count: number }>;
+    deadlines: {
+        overdue: number;
+        next_7: number;
+        next_30: number;
+        urgent: NoticeBrief[];
+    };
+    exposure: { total: string; by_authority: Record<string, string> };
+    recent: NoticeBrief[];
+}
+
 export const copilotApi = {
+    commandCenter: () =>
+        api.get<CommandCenterData>("/compliance/command-center", withTenant()),
+
     listAgents: () =>
         api.get<AgentInfo[]>("/compliance/copilot/agents", withTenant()),
 

@@ -104,7 +104,7 @@ export default function SearchPage() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="px-4 py-2 text-sm font-medium bg-[var(--accent)] text-white rounded-md hover:bg-[var(--accent-strong)] disabled:opacity-50 transition-colors cursor-pointer"
+                        className="px-4 py-2 text-sm font-medium bg-[var(--accent)] text-[var(--accent-contrast)] rounded-md hover:bg-[var(--accent-strong)] disabled:opacity-50 transition-colors cursor-pointer"
                     >
                         {loading ? "..." : "Search"}
                     </button>

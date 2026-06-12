@@ -159,7 +159,7 @@ export function CommandPalette() {
                                             router.push(
                                                 hit.entity_type === "document"
                                                     ? `/dashboard/documents/${hit.entity_id}`
-                                                    : `/dashboard/compliance?notice=${hit.entity_id}`,
+                                                    : `/dashboard/compliance/notices/${hit.entity_id}`,
                                             ),
                                         )
                                     }

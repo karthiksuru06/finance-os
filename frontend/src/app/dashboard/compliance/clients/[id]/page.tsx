@@ -211,7 +211,7 @@ export default function ClientDetailPage({
                     href={`/dashboard/compliance?client_id=${clientId}`}
                     className="
                         inline-flex items-center gap-2 px-4 py-2 rounded-md
-                        bg-[var(--accent)] text-white text-sm font-medium
+                        bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
                         hover:bg-[var(--accent-strong)] transition-colors
                         focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
                     "

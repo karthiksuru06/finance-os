@@ -210,7 +210,7 @@ function ProviderBlock({
                         className="
                             inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md
                             text-[12.5px] font-medium
-                            bg-[var(--accent)] text-white
+                            bg-[var(--accent)] text-[var(--accent-contrast)]
                             hover:bg-[var(--accent-strong)]
                             transition-colors
                         "

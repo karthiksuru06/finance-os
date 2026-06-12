@@ -251,7 +251,7 @@ export default function AdminUserDetailPage() {
             </div>
 
             <header className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-md bg-[var(--accent)] flex items-center justify-center text-[16px] font-semibold text-white shrink-0 shadow-sm">
+                <div className="w-12 h-12 rounded-md bg-[var(--accent)] flex items-center justify-center text-[16px] font-semibold text-[var(--accent-contrast)] shrink-0 shadow-sm">
                     {(u.full_name || u.username || u.email).charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">

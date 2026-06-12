@@ -263,7 +263,7 @@ export default function PreviewPage() {
                     )}
                     <button
                         onClick={handleDownload}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded transition-colors cursor-pointer font-medium text-white bg-[var(--accent)] hover:bg-[var(--accent-strong)]"
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded transition-colors cursor-pointer font-medium text-[var(--accent-contrast)] bg-[var(--accent)] hover:bg-[var(--accent-strong)]"
                     >
                         <FiDownload className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Download</span>
                     </button>

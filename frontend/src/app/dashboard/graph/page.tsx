@@ -148,7 +148,7 @@ export default function KnowledgeGraphPage() {
     }, [data, hovered]);
 
     const openNode = (n: SimNode) => {
-        if (n.type === "notice") router.push(`/dashboard/compliance?notice=${n.id.split(":")[1]}`);
+        if (n.type === "notice") router.push(`/dashboard/compliance/notices/${n.id.split(":")[1]}`);
         else if (n.type === "document") router.push(`/dashboard/documents/${n.id.split(":")[1]}`);
         else setSelected(n);
     };

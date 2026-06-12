@@ -230,7 +230,7 @@ export default function NoticeDetailPage() {
                         <div className="flex items-center gap-2 shrink-0">
                             <Link
                                 href={`/dashboard/compliance/notices/${notice.id}/response`}
-                                className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-strong)] text-[13px] text-white font-medium transition-colors shadow-[var(--shadow-sm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-edge)]"
+                                className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-strong)] text-[13px] text-[var(--accent-contrast)] font-medium transition-colors shadow-[var(--shadow-sm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-edge)]"
                             >
                                 <FiEdit3 className="w-3.5 h-3.5" />
                                 Draft response

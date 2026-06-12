@@ -147,7 +147,7 @@ export function UserMenu({
                 `}
             >
                 <div
-                    className="w-8 h-8 rounded-full bg-[var(--accent)] flex items-center justify-center text-[12px] font-semibold text-white shrink-0 shadow-sm"
+                    className="w-8 h-8 rounded-full bg-[var(--accent)] flex items-center justify-center text-[12px] font-semibold text-[var(--accent-contrast)] shrink-0 shadow-sm"
                     aria-hidden
                 >
                     {initial}

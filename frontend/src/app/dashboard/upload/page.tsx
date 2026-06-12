@@ -237,7 +237,7 @@ export default function UploadPage() {
                                 disabled={uploading || uploads.every((u) => u.status !== "queued")}
                                 className="
                                     px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer
-                                    bg-[var(--accent)] text-white
+                                    bg-[var(--accent)] text-[var(--accent-contrast)]
                                     hover:bg-[var(--accent-strong)]
                                     disabled:opacity-40 transition-colors
                                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]

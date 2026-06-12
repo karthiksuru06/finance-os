@@ -148,7 +148,7 @@ function LoginInner() {
                             <button
                                 type="submit"
                                 disabled={loading || !mfaCode.trim()}
-                                className={`w-full h-10 text-[13px] font-medium bg-[var(--accent)] text-white rounded-md hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-2 ${focusRing}`}
+                                className={`w-full h-10 text-[13px] font-medium bg-[var(--accent)] text-[var(--accent-contrast)] rounded-md hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-2 ${focusRing}`}
                             >
                                 {loading ? "Verifying…" : "Verify"}
                             </button>
@@ -208,7 +208,7 @@ function LoginInner() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className={`w-full h-10 text-[13px] font-medium bg-[var(--accent)] text-white rounded-md hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-2 ${focusRing}`}
+                            className={`w-full h-10 text-[13px] font-medium bg-[var(--accent)] text-[var(--accent-contrast)] rounded-md hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-2 ${focusRing}`}
                         >
                             {loading ? "Signing in…" : "Sign in"}
                         </button>

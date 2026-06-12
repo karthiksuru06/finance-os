@@ -140,7 +140,7 @@ function RegisterInner() {
                         <div className="flex flex-col gap-2">
                             <Link
                                 href="/"
-                                className={`w-full h-10 inline-flex items-center justify-center text-[13px] font-medium bg-[var(--accent)] text-white rounded-md hover:bg-[var(--accent-strong)] transition-colors ${focusRing}`}
+                                className={`w-full h-10 inline-flex items-center justify-center text-[13px] font-medium bg-[var(--accent)] text-[var(--accent-contrast)] rounded-md hover:bg-[var(--accent-strong)] transition-colors ${focusRing}`}
                             >
                                 Request early access
                             </Link>
@@ -206,7 +206,7 @@ function RegisterInner() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className={`w-full h-10 text-[13px] font-medium bg-[var(--accent)] text-white rounded-md hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-2 ${focusRing}`}
+                            className={`w-full h-10 text-[13px] font-medium bg-[var(--accent)] text-[var(--accent-contrast)] rounded-md hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-2 ${focusRing}`}
                         >
                             {loading ? "Creating…" : "Create account"}
                         </button>

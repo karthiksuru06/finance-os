@@ -240,7 +240,7 @@ function AIButton({
                 disabled:opacity-50 disabled:cursor-not-allowed
                 ${
                     primary
-                        ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-strong)]"
+                        ? "bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-strong)]"
                         : "bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-emphasis)]"
                 }
             `}

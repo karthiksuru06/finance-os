@@ -4,8 +4,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 /**
  * ThemeContext — owns the data-theme attribute on <html> and persists the
- * user's preference to localStorage. Defaults to "light" per stakeholder
- * feedback that the dark Compliance Noir aesthetic feels too minimalist
+ * user's preference to localStorage. Defaults to "dark" — Obsidian Ledger
+ * is dark-first (2026-06 redesign); light is the alternate register
  * for an enterprise audience.
  *
  * Resolves "system" by listening to (prefers-color-scheme: dark).
@@ -40,15 +40,15 @@ function applyTheme(resolved: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-    // We initialize to "light" so the SSR markup always matches the
-    // ThemeBootstrap inline script (which also defaults to light when no
+    // We initialize to "dark" so the SSR markup always matches the
+    // ThemeBootstrap inline script (which also defaults to dark when no
     // localStorage value exists).
-    const [preference, setPreferenceState] = useState<ThemePreference>("light");
-    const [resolved, setResolved] = useState<ResolvedTheme>("light");
+    const [preference, setPreferenceState] = useState<ThemePreference>("dark");
+    const [resolved, setResolved] = useState<ResolvedTheme>("dark");
 
     // Hydrate from localStorage on mount
     useEffect(() => {
-        let stored: ThemePreference = "light";
+        let stored: ThemePreference = "dark";
         try {
             const v = localStorage.getItem(STORAGE_KEY);
             if (v === "light" || v === "dark" || v === "system") stored = v;
@@ -114,14 +114,14 @@ export const THEME_BOOTSTRAP_SCRIPT = `
   try {
     var k = "${STORAGE_KEY}";
     var p = localStorage.getItem(k);
-    if (p !== "light" && p !== "dark" && p !== "system") p = "light";
+    if (p !== "light" && p !== "dark" && p !== "system") p = "dark";
     var r = p === "system"
       ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : p;
     document.documentElement.setAttribute("data-theme", r);
     document.documentElement.style.colorScheme = r;
   } catch(e) {
-    document.documentElement.setAttribute("data-theme", "light");
+    document.documentElement.setAttribute("data-theme", "dark");
   }
 })();
 `;

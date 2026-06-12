@@ -272,7 +272,7 @@ export default function BillDashboard() {
                             onClick={() => setBulkOpen(true)}
                             className="
                                 px-3 py-1.5 rounded text-[12px] font-medium
-                                bg-[var(--accent)] text-white hover:bg-[var(--accent-strong)]
+                                bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-strong)]
                             "
                         >
                             Bulk mark paid
@@ -566,7 +566,7 @@ function BulkMarkPaidModal({ bills, onClose, onDone }: BulkModalProps) {
                         disabled={busy}
                         className="
                             px-3 py-1.5 rounded-md text-[12.5px] font-medium
-                            bg-[var(--accent)] text-white hover:bg-[var(--accent-strong)]
+                            bg-[var(--accent)] text-[var(--accent-contrast)] hover:bg-[var(--accent-strong)]
                             disabled:opacity-50
                         "
                     >

@@ -57,7 +57,7 @@ function CitationChip({ citation }: { citation: CopilotCitation }) {
     const href =
         citation.type === "document"
             ? `/dashboard/documents/${citation.id}`
-            : `/dashboard/compliance?notice=${citation.id}`;
+            : `/dashboard/compliance/notices/${citation.id}`;
     return (
         <button
             onClick={() => {

@@ -56,7 +56,7 @@ export default function OnboardingPage() {
                             <button
                                 type="button"
                                 onClick={() => setShowResume(false)}
-                                className="px-3 py-1 rounded bg-[var(--accent)] text-white text-xs hover:bg-[var(--accent-strong)] transition-colors"
+                                className="px-3 py-1 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-xs hover:bg-[var(--accent-strong)] transition-colors"
                             >
                                 Resume
                             </button>

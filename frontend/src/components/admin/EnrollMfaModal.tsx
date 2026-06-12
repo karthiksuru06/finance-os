@@ -304,7 +304,7 @@ export default function EnrollMfaModal({ open, onClose, onEnrolled }: Props) {
                                 disabled={busy || !enrollData || !code.trim()}
                                 className="
                                     inline-flex items-center px-3 py-1.5 rounded-md text-[12.5px]
-                                    bg-[var(--accent)] text-white font-medium
+                                    bg-[var(--accent)] text-[var(--accent-contrast)] font-medium
                                     hover:bg-[var(--accent-strong)] disabled:opacity-50 disabled:cursor-not-allowed
                                     transition-colors cursor-pointer
                                     focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]
@@ -357,7 +357,7 @@ export default function EnrollMfaModal({ open, onClose, onEnrolled }: Props) {
                                 onClick={onClose}
                                 className="
                                     inline-flex items-center px-3 py-1.5 rounded-md text-[12.5px]
-                                    bg-[var(--accent)] text-white font-medium
+                                    bg-[var(--accent)] text-[var(--accent-contrast)] font-medium
                                     hover:bg-[var(--accent-strong)]
                                     transition-colors cursor-pointer
                                     focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]

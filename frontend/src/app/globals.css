@@ -3,104 +3,106 @@
 @tailwind utilities;
 
 /*
- * Finance OS — "Ledger Ink" design system (v4)
+ * Finance OS — "Obsidian Ledger" design system (v5)
  *
- * The institutional confidence of a well-kept ledger: warm paper, green ink,
- * precise numerals. Light-first; dark mode is a warm-charcoal sibling
- * (opt-in via data-theme="dark" on <html>).
+ * A precision financial terminal: deep viridian-graphite surfaces, terminal
+ * emerald accents, gold for money, mono numerals. DARK-FIRST — the obsidian
+ * register is the product; light is a crisp cool-paper alternate
+ * (data-theme="light"), deliberately discontinuous with the old warm
+ * TaxSync paper.
  *
- * All values OKLCH. Neutrals are tinted toward the paper hue (85) and text
- * toward the ink hue (168) — never pure black or white. See /DESIGN.md for
- * usage rules and banned patterns.
+ * All values OKLCH. Never pure black or white. See /DESIGN.md.
  *
  * Typography: Newsreader (display) · Instrument Sans (UI) · IBM Plex Mono (numerics).
  */
 
 /* ───────────────────────────────────────────────────────────
- * LIGHT THEME — default (no attribute, or data-theme="light")
+ * OBSIDIAN LEDGER — DARK is the root register (default).
+ * Deep viridian-graphite: visibly NOT the old warm-charcoal
+ * TaxSync night theme, and not generic blue-black either.
  * ─────────────────────────────────────────────────────────── */
 :root,
-:root[data-theme="light"] {
-    /* Surfaces — warm paper, graduated */
-    --bg-page: oklch(0.972 0.006 85);
-    --bg-surface: oklch(0.988 0.004 85);
-    --bg-elevated: oklch(0.995 0.003 85);
-    --bg-hover: oklch(0.952 0.008 85);
-    --bg-muted: oklch(0.961 0.007 85);
+:root[data-theme="dark"] {
+    /* Surfaces — obsidian with a viridian undertone, graduated */
+    --bg-page: oklch(0.155 0.013 178);
+    --bg-surface: oklch(0.18 0.014 178);
+    --bg-elevated: oklch(0.212 0.015 178);
+    --bg-hover: oklch(0.242 0.016 178);
+    --bg-muted: oklch(0.196 0.014 178);
 
-    /* Borders — three weights */
-    --border-subtle: oklch(0.93 0.008 85);
-    --border-default: oklch(0.895 0.01 85);
-    --border-emphasis: oklch(0.845 0.012 85);
+    /* Borders — hairline discipline, three weights */
+    --border-subtle: oklch(0.25 0.016 178);
+    --border-default: oklch(0.29 0.018 178);
+    --border-emphasis: oklch(0.35 0.02 178);
 
-    /* Typography — warm ink pyramid, tinted toward the brand hue */
-    --text-primary: oklch(0.245 0.018 168);
-    --text-secondary: oklch(0.33 0.016 168);
-    --text-muted: oklch(0.46 0.015 168);
-    --text-subtle: oklch(0.55 0.012 168);
-    --text-disabled: oklch(0.68 0.008 168);
+    /* Typography — phosphor-tinted ink pyramid */
+    --text-primary: oklch(0.946 0.008 165);
+    --text-secondary: oklch(0.852 0.012 165);
+    --text-muted: oklch(0.71 0.014 165);
+    --text-subtle: oklch(0.59 0.014 165);
+    --text-disabled: oklch(0.45 0.012 165);
 
-    /* Brand accent — deep emerald ink (AA on paper surfaces) */
-    --accent: oklch(0.49 0.105 172);
-    --accent-strong: oklch(0.42 0.105 172);
-    --accent-soft: oklch(0.49 0.105 172 / 0.09);
-    --accent-edge: oklch(0.49 0.105 172 / 0.28);
-    --accent-contrast: oklch(0.985 0.005 85);
+    /* Brand accent — terminal emerald (AAA on obsidian surfaces) */
+    --accent: oklch(0.82 0.145 167);
+    --accent-strong: oklch(0.88 0.145 167);
+    --accent-soft: oklch(0.82 0.145 167 / 0.12);
+    --accent-edge: oklch(0.82 0.145 167 / 0.38);
+    --accent-contrast: oklch(0.15 0.02 170);
 
-    /* Semantic — danger is burnt sienna, reserved for risk/overdue */
-    --success: oklch(0.5 0.1 148);
-    --success-soft: oklch(0.5 0.1 148 / 0.1);
-    --warning: oklch(0.55 0.12 70);
-    --warning-soft: oklch(0.55 0.12 70 / 0.11);
-    --danger: oklch(0.5 0.16 32);
-    --danger-soft: oklch(0.5 0.16 32 / 0.1);
-    --info: oklch(0.5 0.085 245);
-    --info-soft: oklch(0.5 0.085 245 / 0.1);
+    /* Semantic — warning doubles as the "money/exposure" gold */
+    --success: oklch(0.8 0.13 152);
+    --success-soft: oklch(0.8 0.13 152 / 0.14);
+    --warning: oklch(0.83 0.115 85);
+    --warning-soft: oklch(0.83 0.115 85 / 0.13);
+    --danger: oklch(0.72 0.17 28);
+    --danger-soft: oklch(0.72 0.17 28 / 0.14);
+    --info: oklch(0.76 0.09 235);
+    --info-soft: oklch(0.76 0.09 235 / 0.14);
 
-    /* Soft elevation — bordered, not shadow-heavy */
-    --shadow-sm: 0 1px 2px 0 oklch(0.3 0.02 110 / 0.05);
-    --shadow-md: 0 1px 3px 0 oklch(0.3 0.02 110 / 0.07), 0 1px 2px 0 oklch(0.3 0.02 110 / 0.05);
-    --shadow-lg: 0 4px 14px -2px oklch(0.3 0.02 110 / 0.1), 0 2px 4px 0 oklch(0.3 0.02 110 / 0.05);
+    --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.4);
+    --shadow-md: 0 2px 6px -1px oklch(0 0 0 / 0.5);
+    --shadow-lg: 0 8px 28px -6px oklch(0 0 0 / 0.6);
 }
 
 /* ───────────────────────────────────────────────────────────
- * DARK THEME — "ledger at night": warm charcoal, never blue-black
+ * LIGHT — the alternate: crisp cool paper (cold hue 235,
+ * deliberately NOT the old warm-85 TaxSync paper).
  * ─────────────────────────────────────────────────────────── */
-:root[data-theme="dark"] {
-    --bg-page: oklch(0.17 0.008 85);
-    --bg-surface: oklch(0.195 0.009 85);
-    --bg-elevated: oklch(0.225 0.01 85);
-    --bg-hover: oklch(0.25 0.011 85);
-    --bg-muted: oklch(0.21 0.009 85);
+:root[data-theme="light"] {
+    --bg-page: oklch(0.973 0.0035 235);
+    --bg-surface: oklch(0.987 0.0025 235);
+    --bg-elevated: oklch(0.996 0.0015 235);
+    --bg-hover: oklch(0.951 0.005 235);
+    --bg-muted: oklch(0.962 0.004 235);
 
-    --border-subtle: oklch(0.265 0.011 85);
-    --border-default: oklch(0.3 0.012 85);
-    --border-emphasis: oklch(0.35 0.013 85);
+    --border-subtle: oklch(0.928 0.006 235);
+    --border-default: oklch(0.893 0.008 235);
+    --border-emphasis: oklch(0.84 0.01 235);
 
-    --text-primary: oklch(0.93 0.01 85);
-    --text-secondary: oklch(0.84 0.012 85);
-    --text-muted: oklch(0.7 0.012 85);
-    --text-subtle: oklch(0.58 0.012 85);
-    --text-disabled: oklch(0.46 0.01 85);
+    --text-primary: oklch(0.225 0.02 215);
+    --text-secondary: oklch(0.32 0.018 215);
+    --text-muted: oklch(0.455 0.016 215);
+    --text-subtle: oklch(0.55 0.013 215);
+    --text-disabled: oklch(0.68 0.009 215);
 
-    --accent: oklch(0.8 0.12 168);
-    --accent-strong: oklch(0.86 0.12 168);
-    --accent-soft: oklch(0.8 0.12 168 / 0.13);
-    --accent-edge: oklch(0.8 0.12 168 / 0.4);
-    --accent-contrast: oklch(0.17 0.02 168);
+    --accent: oklch(0.5 0.115 170);
+    --accent-strong: oklch(0.43 0.115 170);
+    --accent-soft: oklch(0.5 0.115 170 / 0.09);
+    --accent-edge: oklch(0.5 0.115 170 / 0.3);
+    --accent-contrast: oklch(0.985 0.003 235);
 
-    --success: oklch(0.78 0.13 150);
-    --success-soft: oklch(0.78 0.13 150 / 0.14);
-    --warning: oklch(0.8 0.13 75);
-    --warning-soft: oklch(0.8 0.13 75 / 0.14);
-    --danger: oklch(0.72 0.16 30);
-    --danger-soft: oklch(0.72 0.16 30 / 0.14);
-    --info: oklch(0.75 0.09 240);
-    --info-soft: oklch(0.75 0.09 240 / 0.14);
+    --success: oklch(0.5 0.1 150);
+    --success-soft: oklch(0.5 0.1 150 / 0.1);
+    --warning: oklch(0.56 0.115 78);
+    --warning-soft: oklch(0.56 0.115 78 / 0.11);
+    --danger: oklch(0.5 0.16 30);
+    --danger-soft: oklch(0.5 0.16 30 / 0.1);
+    --info: oklch(0.5 0.085 240);
+    --info-soft: oklch(0.5 0.085 240 / 0.1);
 
-    --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.35);
-    --shadow-md: 0 1px 3px 0 oklch(0 0 0 / 0.45);
-    --shadow-lg: 0 4px 14px -2px oklch(0 0 0 / 0.55);
+    --shadow-sm: 0 1px 2px 0 oklch(0.3 0.02 220 / 0.05);
+    --shadow-md: 0 1px 3px 0 oklch(0.3 0.02 220 / 0.07), 0 1px 2px 0 oklch(0.3 0.02 220 / 0.05);
+    --shadow-lg: 0 4px 14px -2px oklch(0.3 0.02 220 / 0.1), 0 2px 4px 0 oklch(0.3 0.02 220 / 0.05);
 }
 
 * {
@@ -466,4 +468,40 @@ body > * { position: relative; z-index: 1; }
     border: 1px solid var(--ink-border);
     background: var(--ink-1);
     color: var(--ink-text-dim);
+}
+
+/* ───────────────────────────────────────────────────────────
+ * v5 — Landing additions: grain, ticker, editorial rules
+ * ─────────────────────────────────────────────────────────── */
+.landing-noise {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes landing-ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+.landing-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: landing-ticker 36s linear infinite;
+}
+.landing-ticker-track:hover { animation-play-state: paused; }
+.landing-index-row {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 1.25rem;
+    padding: 1.35rem 0.25rem;
+    border-top: 1px solid var(--ink-border);
+    transition: background 200ms ease, padding-left 200ms ease;
+}
+.landing-index-row:hover {
+    background: oklch(0.82 0.14 168 / 0.045);
+    padding-left: 0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+    .landing-ticker-track { animation: none; }
 }

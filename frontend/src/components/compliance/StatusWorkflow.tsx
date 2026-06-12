@@ -262,7 +262,7 @@ export function StatusWorkflow({ notice }: Props) {
                             type="button"
                             onClick={() => transition.mutate(advanceTarget)}
                             disabled={transition.isPending}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] rounded bg-[var(--accent)] text-white font-medium hover:bg-[var(--accent-strong)] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] rounded bg-[var(--accent)] text-[var(--accent-contrast)] font-medium hover:bg-[var(--accent-strong)] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
                         >
                             {transition.isPending ? "Updating…" : advanceLabel}
                         </button>

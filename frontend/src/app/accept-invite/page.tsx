@@ -50,7 +50,7 @@ function AcceptInviteInner() {
                     </p>
                     <Link
                         href="/login"
-                        className={`inline-block px-3 h-10 leading-10 rounded-md bg-[var(--accent)] text-white text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors ${focusRing}`}
+                        className={`inline-block px-3 h-10 leading-10 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors ${focusRing}`}
                     >
                         Go to sign in
                     </Link>
@@ -184,7 +184,7 @@ function AcceptInviteInner() {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className={`w-full h-10 rounded-md bg-[var(--accent)] text-white text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
+                    className={`w-full h-10 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
                 >
                     {submitting ? "Setting password…" : "Set password and sign in"}
                 </button>

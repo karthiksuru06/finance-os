@@ -289,7 +289,7 @@ export default function BrandingSection({ client }: Props) {
                             disabled={!dirty || savingFields}
                             className="
                                 px-4 py-1.5 rounded-md text-[12.5px] font-medium
-                                bg-[var(--accent)] text-white
+                                bg-[var(--accent)] text-[var(--accent-contrast)]
                                 hover:bg-[var(--accent-strong)] cursor-pointer
                                 transition-colors duration-150
                                 disabled:bg-[var(--bg-hover)]

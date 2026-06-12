@@ -44,7 +44,7 @@ function ResetPasswordInner() {
                     </p>
                     <Link
                         href="/forgot-password"
-                        className="inline-block px-3 h-10 leading-10 rounded-md bg-[var(--accent)] text-white text-sm"
+                        className="inline-block px-3 h-10 leading-10 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-sm"
                     >
                         Request new link
                     </Link>
@@ -189,7 +189,7 @@ function ResetPasswordInner() {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className={`w-full h-10 rounded-md bg-[var(--accent)] text-white text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
+                    className={`w-full h-10 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
                 >
                     {submitting ? "Updating..." : "Update password and sign in"}
                 </button>

@@ -78,7 +78,7 @@ export default function ForgotPasswordPage() {
                         </p>
                         <Link
                             href="/login"
-                            className={`block w-full text-center px-3 h-10 leading-10 rounded-md bg-[var(--accent)] text-white text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors ${focusRing}`}
+                            className={`block w-full text-center px-3 h-10 leading-10 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors ${focusRing}`}
                         >
                             Back to sign in
                         </Link>
@@ -113,7 +113,7 @@ export default function ForgotPasswordPage() {
                         <button
                             type="submit"
                             disabled={submitting}
-                            className={`w-full h-10 rounded-md bg-[var(--accent)] text-white text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
+                            className={`w-full h-10 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium hover:bg-[var(--accent-strong)] transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
                         >
                             {submitting ? "Sending..." : "Send reset link"}
                         </button>

@@ -255,7 +255,7 @@ export function AddMemberDialog({
                             onClick={submit}
                             disabled={submitting}
                             className="
-                                px-3 py-1.5 rounded bg-[var(--accent)] text-white text-sm font-medium
+                                px-3 py-1.5 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
                                 hover:bg-[var(--accent-strong)] transition-colors
                                 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
                                 disabled:opacity-60 disabled:cursor-not-allowed

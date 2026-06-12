@@ -957,7 +957,7 @@ export default function DocumentDetailPage() {
                             <button
                                 onClick={handleShare}
                                 disabled={sharingLoading || !shareEmail}
-                                className="px-4 py-2 text-sm font-medium rounded-md transition-colors disabled:opacity-50 cursor-pointer text-white bg-[var(--accent)] hover:bg-[var(--accent-strong)] disabled:hover:bg-[var(--accent)]"
+                                className="px-4 py-2 text-sm font-medium rounded-md transition-colors disabled:opacity-50 cursor-pointer text-[var(--accent-contrast)] bg-[var(--accent)] hover:bg-[var(--accent-strong)] disabled:hover:bg-[var(--accent)]"
                             >
                                 {sharingLoading ? "..." : "Share"}
                             </button>

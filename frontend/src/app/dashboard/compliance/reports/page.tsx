@@ -162,7 +162,7 @@ export default function ReportsPage() {
                         <button
                             type="submit"
                             disabled={generate.isPending}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[var(--accent)] text-white text-[12px] font-medium hover:bg-[var(--accent-strong)] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-[12px] font-medium hover:bg-[var(--accent-strong)] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
                         >
                             <FiPlay className="w-3.5 h-3.5" />
                             {generate.isPending ? "Generating…" : "Generate"}

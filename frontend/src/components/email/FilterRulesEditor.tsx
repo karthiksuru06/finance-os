@@ -143,7 +143,7 @@ export default function FilterRulesEditor({ credentialId }: Props) {
                     onClick={handleAdd}
                     className="
                         inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md
-                        bg-[var(--accent)] text-white text-[12.5px] font-medium
+                        bg-[var(--accent)] text-[var(--accent-contrast)] text-[12.5px] font-medium
                         hover:opacity-90 transition-opacity duration-150
                     "
                 >

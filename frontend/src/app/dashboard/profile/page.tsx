@@ -76,7 +76,7 @@ export default function ProfilePage() {
             <section className="surface-card p-6 mb-6">
                 <div className="flex items-start gap-4">
                     <div
-                        className="w-14 h-14 rounded-full bg-[var(--accent)] flex items-center justify-center text-white font-semibold text-lg shrink-0 shadow-sm"
+                        className="w-14 h-14 rounded-full bg-[var(--accent)] flex items-center justify-center text-[var(--accent-contrast)] font-semibold text-lg shrink-0 shadow-sm"
                         aria-hidden
                     >
                         {initial}
@@ -152,7 +152,7 @@ export default function ProfilePage() {
                             onClick={() => setEnrollOpen(true)}
                             className="
                                 shrink-0 inline-flex items-center px-3 py-1.5 rounded-md text-[12.5px]
-                                bg-[var(--accent)] text-white font-medium
+                                bg-[var(--accent)] text-[var(--accent-contrast)] font-medium
                                 hover:bg-[var(--accent-strong)] transition-colors cursor-pointer
                                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]
                             "

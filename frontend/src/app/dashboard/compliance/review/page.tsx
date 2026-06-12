@@ -527,7 +527,7 @@ function TriageCard({
                         inline-flex items-center gap-1.5
                         px-2.5 py-1 rounded
                         text-[11.5px] font-medium
-                        bg-[var(--accent)] text-white
+                        bg-[var(--accent)] text-[var(--accent-contrast)]
                         hover:bg-[var(--accent-strong)]
                         disabled:opacity-50
                         focus:outline-none focus:ring-2
@@ -816,7 +816,7 @@ function ReclassifyDialog({
                         disabled={busy}
                         className="
                             px-3 py-1.5 rounded text-[12.5px] font-medium
-                            bg-[var(--accent)] text-white
+                            bg-[var(--accent)] text-[var(--accent-contrast)]
                             hover:bg-[var(--accent-strong)]
                             disabled:opacity-50
                             focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
@@ -970,7 +970,7 @@ function EmptyState({ onFlagged }: { onFlagged: () => void }) {
                             disabled={busy}
                             className="
                                 px-3 py-1.5 rounded text-[12.5px] font-medium
-                                bg-[var(--accent)] text-white
+                                bg-[var(--accent)] text-[var(--accent-contrast)]
                                 hover:bg-[var(--accent-strong)]
                                 disabled:opacity-50
                                 focus:outline-none focus:ring-2
