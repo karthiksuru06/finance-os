@@ -24,7 +24,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "taxsync.theme";
+const STORAGE_KEY = "financeos.theme";
 
 function resolveSystem(): ResolvedTheme {
     if (typeof window === "undefined") return "light";

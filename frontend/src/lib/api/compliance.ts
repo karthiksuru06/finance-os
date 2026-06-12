@@ -482,6 +482,12 @@ export const complianceApi = {
             params: { window_days: windowDays },
         }),
 
+    downloadCalendarFeed: () =>
+        api.get<Blob>("/compliance/calendar/feed.ics", {
+            ...withTenant(),
+            responseType: "blob",
+        }),
+
     // ──── Phase 11 — Alerts ────
     listPendingAlerts: (page: number = 1, page_size: number = 50) =>
         api.get<{

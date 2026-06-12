@@ -12,6 +12,7 @@ import {
     FiFlag,
     FiInfo,
 } from "react-icons/fi";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { complianceApi } from "@/lib/api/compliance";
 import type { Authority, ReviewQueueItem } from "@/types/compliance";
 import { extractErrorMessage } from "@/lib/api";
@@ -183,24 +184,38 @@ export default function ReviewQueuePage() {
                 Back to dashboard
             </Link>
 
-            <header className="mb-6">
-                <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                    <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
-                        Review queue
-                    </h1>
-                    <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
-                        {queueQ.data
-                            ? `${queueQ.data.total} pending`
-                            : "loading"}
-                    </span>
-                </div>
-                <p className="text-[13px] text-[var(--text-muted)] mt-1 max-w-2xl leading-relaxed">
-                    Notices the classifier is not confident about plus anything
-                    a teammate manually flagged. Confirm the prediction if it
-                    is right, override it if it is wrong, or open the notice
-                    for full context.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Compliance / Review"
+                title="Review queue"
+                subtitle="Notices the classifier is not confident about plus anything a teammate manually flagged. Confirm the prediction if it is right, override it if it is wrong, or open the notice for full context."
+                stats={[
+                    {
+                        label: "pending",
+                        value: queueQ.data ? queueQ.data.total : "—",
+                        tone: "accent",
+                    },
+                    {
+                        label: "both unclear",
+                        value: queueQ.data ? counts.both : "—",
+                        tone: "danger",
+                    },
+                    {
+                        label: "low authority",
+                        value: queueQ.data
+                            ? counts.low_authority_confidence
+                            : "—",
+                        tone: "warning",
+                    },
+                    {
+                        label: "low type",
+                        value: queueQ.data ? counts.low_type_confidence : "—",
+                    },
+                    {
+                        label: "flagged",
+                        value: queueQ.data ? counts.manual_flag : "—",
+                    },
+                ]}
+            />
 
             {/* Bucket strip, doubles as filter */}
             <FilterStrip
@@ -283,9 +298,9 @@ function FilterStrip({
     return (
         <div
             className="
-                surface-card flex flex-wrap items-center gap-2 px-3 py-2
+                ledger-panel flex flex-wrap items-center gap-2 px-3 py-2
                 sticky top-0 z-10 backdrop-blur
-                bg-[color:color-mix(in_srgb,var(--bg-elevated)_92%,transparent)]
+                bg-[color:color-mix(in_srgb,var(--bg-surface)_92%,transparent)]
             "
             role="toolbar"
             aria-label="Filter by reason"
@@ -411,9 +426,9 @@ function TriageCard({
     return (
         <article
             className="
-                surface-card relative overflow-hidden
+                ledger-panel relative overflow-hidden
                 pl-4 pr-3 py-3 flex flex-col gap-3
-                hover:shadow-[var(--shadow-md)] transition-shadow
+                hover:border-[var(--border-emphasis)] transition-colors
             "
         >
             {/* Reason spine */}
@@ -528,7 +543,7 @@ function TriageCard({
                         px-2.5 py-1 rounded
                         text-[11.5px] font-medium
                         bg-[var(--accent)] text-[var(--accent-contrast)]
-                        hover:bg-[var(--accent-strong)]
+                        hover:opacity-90
                         disabled:opacity-50
                         focus:outline-none focus:ring-2
                         focus:ring-[var(--accent-edge)]
@@ -608,7 +623,7 @@ function DotConfidence({
     return (
         <div className="flex flex-col gap-1">
             <div className="flex items-baseline justify-between">
-                <span className="text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                     {label}
                 </span>
                 <span
@@ -744,7 +759,7 @@ function ReclassifyDialog({
                 </p>
                 <div className="space-y-3">
                     <label className="block">
-                        <span className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)] mb-1">
                             Authority
                         </span>
                         <select
@@ -772,7 +787,7 @@ function ReclassifyDialog({
                         </select>
                     </label>
                     <label className="block">
-                        <span className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)] mb-1">
                             Notice type id
                         </span>
                         <input
@@ -817,7 +832,7 @@ function ReclassifyDialog({
                         className="
                             px-3 py-1.5 rounded text-[12.5px] font-medium
                             bg-[var(--accent)] text-[var(--accent-contrast)]
-                            hover:bg-[var(--accent-strong)]
+                            hover:opacity-90
                             disabled:opacity-50
                             focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
                         "
@@ -865,7 +880,7 @@ function EmptyState({ onFlagged }: { onFlagged: () => void }) {
     };
 
     return (
-        <div className="surface-card mt-4 px-6 py-10 text-center">
+        <div className="ledger-panel mt-4 px-6 py-10 text-center">
             <div
                 className="
                     w-10 h-10 rounded-full mx-auto mb-3
@@ -910,7 +925,7 @@ function EmptyState({ onFlagged }: { onFlagged: () => void }) {
             {open && (
                 <div className="mt-6 mx-auto max-w-sm text-left space-y-3">
                     <label className="block">
-                        <span className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)] mb-1">
                             Notice id
                         </span>
                         <input
@@ -930,7 +945,7 @@ function EmptyState({ onFlagged }: { onFlagged: () => void }) {
                         />
                     </label>
                     <label className="block">
-                        <span className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)] mb-1">
                             Reason (optional, max 36 chars)
                         </span>
                         <input
@@ -971,7 +986,7 @@ function EmptyState({ onFlagged }: { onFlagged: () => void }) {
                             className="
                                 px-3 py-1.5 rounded text-[12.5px] font-medium
                                 bg-[var(--accent)] text-[var(--accent-contrast)]
-                                hover:bg-[var(--accent-strong)]
+                                hover:opacity-90
                                 disabled:opacity-50
                                 focus:outline-none focus:ring-2
                                 focus:ring-[var(--accent-edge)]
@@ -1017,7 +1032,7 @@ function SkeletonGrid() {
             {Array.from({ length: 4 }).map((_, i) => (
                 <div
                     key={i}
-                    className="surface-card px-4 py-3 h-[160px] space-y-3"
+                    className="ledger-panel px-4 py-3 h-[160px] space-y-3"
                 >
                     <div className="h-4 w-32 bg-[var(--bg-hover)] rounded animate-pulse" />
                     <div className="h-3 w-24 bg-[var(--bg-hover)] rounded animate-pulse" />

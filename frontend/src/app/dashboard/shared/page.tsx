@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { sharingApi } from "@/lib/api";
 import { StatusBadge, Skeleton } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { FiFile, FiChevronLeft, FiChevronRight } from "react-icons/fi";
@@ -41,8 +42,8 @@ export default function SharedWithMePage() {
         return (
             <div role="status" aria-busy="true" aria-live="polite">
                 <span className="sr-only">Loading shared documents</span>
-                <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight mb-6">Shared with me</h1>
-                <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-lg overflow-hidden">
+                <PageHeader kicker="Workspace" title="Shared with me" />
+                <div className="ledger-panel overflow-hidden">
                     <Skeleton className="h-11 w-full rounded-none" />
                     {Array.from({ length: 6 }).map((_, i) => (
                         <Skeleton key={i} className="h-14 w-full rounded-none border-b border-[var(--border-default)] last:border-0" />
@@ -56,7 +57,15 @@ export default function SharedWithMePage() {
 
     return (
         <div>
-            <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight mb-6">Shared with me</h1>
+            <PageHeader
+                kicker="Workspace"
+                title="Shared with me"
+                subtitle="Documents other people have shared with your account."
+                stats={[
+                    { label: "shared documents", value: total },
+                    { label: "page", value: `${page}/${Math.max(totalPages, 1)}` },
+                ]}
+            />
 
             {documents.length === 0 ? (
                 <div className="surface-card py-14 px-6 text-center">
@@ -72,36 +81,36 @@ export default function SharedWithMePage() {
                 </div>
             ) : (
                 <>
-                    <div className="surface-card overflow-x-auto">
-                        <table className="w-full min-w-[640px]">
-                            <thead className="bg-[var(--bg-muted)]">
-                                <tr className="border-b border-[var(--border-default)]">
-                                    <th className="text-left px-4 py-3 text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium">Document</th>
-                                    <th className="text-left px-4 py-3 text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium">Type</th>
-                                    <th className="text-left px-4 py-3 text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium">Category</th>
-                                    <th className="text-left px-4 py-3 text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium">Status</th>
-                                    <th className="text-left px-4 py-3 text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-medium">Shared</th>
+                    <div className="ledger-panel overflow-x-auto">
+                        <table className="ledger-table min-w-[640px]">
+                            <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Shared</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {documents.map((doc) => (
-                                    <tr key={doc.id} className="border-b border-[var(--border-default)] last:border-0 hover:bg-[var(--bg-hover)] transition-colors">
-                                        <td className="px-4 py-3">
-                                            <Link href={`/dashboard/documents/${doc.id}`} className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors">
+                                    <tr key={doc.id}>
+                                        <td>
+                                            <Link href={`/dashboard/documents/${doc.id}`} className="text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors">
                                                 {doc.original_filename}
                                             </Link>
                                         </td>
-                                        <td className="px-4 py-3">
-                                            <span className="text-xs text-[var(--text-muted)] uppercase">{doc.file_type}</span>
+                                        <td>
+                                            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">{doc.file_type}</span>
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td>
                                             <span className="text-xs text-[var(--text-muted)]">{doc.category}</span>
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td>
                                             <StatusBadge status={doc.status} />
                                         </td>
-                                        <td className="px-4 py-3">
-                                            <span className="text-xs text-[var(--text-muted)]">
+                                        <td>
+                                            <span className="font-mono tabular-nums text-xs text-[var(--text-muted)]">
                                                 {new Date(doc.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                                             </span>
                                         </td>
@@ -113,7 +122,7 @@ export default function SharedWithMePage() {
 
                     {totalPages > 1 && (
                         <div className="flex items-center justify-between mt-4">
-                            <p className="text-xs text-[var(--text-muted)]">
+                            <p className="font-mono tabular-nums text-xs text-[var(--text-muted)]">
                                 {(page - 1) * perPage + 1}–{Math.min(page * perPage, total)} of {total}
                             </p>
                             <div className="flex items-center gap-2">
@@ -124,7 +133,7 @@ export default function SharedWithMePage() {
                                 >
                                     <FiChevronLeft className="w-4 h-4" />
                                 </button>
-                                <span className="text-xs text-[var(--text-muted)]">{page}/{totalPages}</span>
+                                <span className="font-mono tabular-nums text-xs text-[var(--text-muted)]">{page}/{totalPages}</span>
                                 <button
                                     onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                                     disabled={page === totalPages}

@@ -19,6 +19,7 @@ import { complianceApi } from "@/lib/api/compliance";
 import type { NoticeResponseDetail, ResponseStatus } from "@/types/compliance";
 import { ResponseStatusBadge } from "@/components/compliance/ResponseStatusBadge";
 import { ApprovalStageStrip } from "@/components/compliance/ApprovalStageStrip";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /**
  * Phase 12 v2.0 response editor page at
@@ -224,23 +225,21 @@ export default function ResponseEditorPage() {
                 Back to notice
             </Link>
 
-            <header className="mb-6 flex items-start justify-between flex-wrap gap-4">
-                <div>
-                    <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight mb-1">
-                        Response
-                    </h1>
-                    <p className="text-[13px] text-[var(--text-muted)]">
-                        Drafter → Reviewer → Legal → CFO. Notice cannot be marked submitted
-                        until the response is approved.
-                    </p>
-                </div>
-                {detail ? (
-                    <div className="flex flex-col items-end gap-2">
-                        <ResponseStatusBadge status={detail.status} size="md" />
-                        <ApprovalStageStrip detail={detail} />
-                    </div>
-                ) : null}
-            </header>
+            <PageHeader
+                kicker="Compliance / Notices / Response"
+                title="Response"
+                titleSuffix={`#${noticeId}`}
+                subtitle="Drafter → Reviewer → Legal → CFO. Notice cannot be marked submitted until the response is approved."
+                actions={
+                    detail ? (
+                        <div className="flex flex-col items-end gap-2">
+                            <ResponseStatusBadge status={detail.status} size="md" />
+                            <ApprovalStageStrip detail={detail} />
+                        </div>
+                    ) : undefined
+                }
+                className="mb-6"
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-4">
@@ -308,7 +307,7 @@ export default function ResponseEditorPage() {
                         </>
                     )}
                     {!detail && (
-                        <div className="surface-card px-4 py-3 text-[12px] text-[var(--text-muted)]">
+                        <div className="ledger-panel px-4 py-3 text-[12px] text-[var(--text-muted)]">
                             Save your first draft to begin tracking versions and
                             approvals.
                         </div>
@@ -343,9 +342,12 @@ function DraftEditor({
     onChange: (s: string, b: string, r: string, d: string) => void;
 }) {
     const inputClass =
-        "w-full bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded px-3 h-9 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)] disabled:opacity-60";
+        "w-full bg-[var(--bg-surface)] border border-[var(--border-default)] rounded px-3 h-9 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)] disabled:opacity-60";
     return (
-        <div className="surface-card p-4 space-y-3">
+        <div className="ledger-panel p-4 space-y-3">
+            <div className="flex items-center border-b border-[var(--border-subtle)] pb-2 -mx-4 px-4">
+                <h2 className="kicker">Draft</h2>
+            </div>
             <Field label="Subject">
                 <input
                     type="text"
@@ -390,13 +392,13 @@ function DraftEditor({
                             onChange={(e) => onAiGuidanceChange(e.target.value.slice(0, 800))}
                             placeholder="Optional guidance, e.g. 'be more terse' or 'cite Section 17(5)'"
                             maxLength={800}
-                            className="flex-1 min-w-[200px] bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded px-2 h-7 text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--accent)]"
+                            className="flex-1 min-w-[200px] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded px-2 h-7 text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--accent)]"
                         />
                         <button
                             type="button"
                             onClick={onAiDraft}
                             disabled={aiDrafting}
-                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded bg-[var(--accent)] text-[var(--accent-fg)] text-[11px] font-medium hover:bg-[var(--accent-hover)] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-[11px] font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                         >
                             <FiCpu className="w-3 h-3" />
                             {aiDrafting ? "Drafting..." : "Draft with AI"}
@@ -408,7 +410,7 @@ function DraftEditor({
                     onChange={(e) => onChange(subject, e.target.value, recipient, responseDate)}
                     disabled={!editable}
                     rows={18}
-                    className="w-full bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded px-3 py-2 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] font-mono leading-relaxed focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)] disabled:opacity-60"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border-default)] rounded px-3 py-2 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] font-mono leading-relaxed focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)] disabled:opacity-60"
                     placeholder="# Response\n\nWith reference to the above-cited notice..."
                 />
             </Field>
@@ -426,9 +428,7 @@ function DraftEditor({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <label className="block">
-            <span className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] block mb-1.5">
-                {label}
-            </span>
+            <span className="kicker block mb-1.5">{label}</span>
             {children}
         </label>
     );
@@ -453,7 +453,7 @@ function ActionBar(props: {
     rejecting: boolean;
 }) {
     return (
-        <div className="surface-card p-4 flex flex-wrap items-center gap-3">
+        <div className="ledger-panel p-4 flex flex-wrap items-center gap-3">
             {props.canEdit && (
                 <ActionButton
                     onClick={props.onSave}
@@ -461,6 +461,7 @@ function ActionBar(props: {
                     color="var(--accent)"
                     icon={FiSave}
                     label={props.saving ? "Saving…" : "Save version"}
+                    primary
                 />
             )}
             {props.canSubmit && (
@@ -494,7 +495,7 @@ function ActionBar(props: {
                         value={props.rejectReason}
                         onChange={(e) => props.onRejectReasonChange(e.target.value)}
                         placeholder="Reject reason (required)"
-                        className="flex-1 min-w-[160px] bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded px-3 h-8 text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--danger)_40%,transparent)]"
+                        className="flex-1 min-w-[160px] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded px-3 h-8 text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--danger)_40%,transparent)]"
                     />
                     <ActionButton
                         onClick={props.onReject}
@@ -515,12 +516,14 @@ function ActionButton({
     color,
     icon: Icon,
     label,
+    primary = false,
 }: {
     onClick: () => void;
     disabled?: boolean;
     color: string;
     icon: React.ComponentType<{ className?: string }>;
     label: string;
+    primary?: boolean;
 }) {
     return (
         <button
@@ -528,11 +531,19 @@ function ActionButton({
             onClick={onClick}
             disabled={disabled}
             className="inline-flex items-center gap-1.5 px-3 h-8 rounded border text-[12px] font-medium disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
-            style={{
-                backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`,
-                color,
-                borderColor: `color-mix(in srgb, ${color} 30%, transparent)`,
-            }}
+            style={
+                primary
+                    ? {
+                          backgroundColor: "var(--accent)",
+                          color: "var(--accent-contrast)",
+                          borderColor: "var(--accent)",
+                      }
+                    : {
+                          backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`,
+                          color,
+                          borderColor: `color-mix(in srgb, ${color} 30%, transparent)`,
+                      }
+            }
         >
             <Icon className="w-3.5 h-3.5" />
             {label}
@@ -550,10 +561,8 @@ function VersionTimeline({
     onRollback: (vid: number) => void;
 }) {
     return (
-        <div className="surface-card p-4">
-            <h3 className="text-[12px] uppercase tracking-wider text-[var(--text-muted)] mb-3">
-                Versions ({detail.versions.length})
-            </h3>
+        <div className="ledger-panel p-4">
+            <h3 className="kicker mb-3">Versions ({detail.versions.length})</h3>
             <ul className="space-y-2">
                 {detail.versions.map((v) => {
                     const isCurrent = v.id === detail.current_version_id;
@@ -572,7 +581,7 @@ function VersionTimeline({
                                     </span>
                                 )}
                             </span>
-                            <span className="text-[10px] text-[var(--text-muted)] tabular-nums flex-1 text-right">
+                            <span className="text-[10px] text-[var(--text-muted)] font-mono tabular-nums flex-1 text-right">
                                 {new Date(v.created_at).toLocaleString()}
                             </span>
                             {!isCurrent && canRollback && (
@@ -595,10 +604,8 @@ function VersionTimeline({
 function ApprovalLog({ detail }: { detail: NoticeResponseDetail }) {
     if (detail.approvals.length === 0) {
         return (
-            <div className="surface-card px-4 py-3">
-                <h3 className="text-[12px] uppercase tracking-wider text-[var(--text-muted)] mb-2">
-                    Approval log
-                </h3>
+            <div className="ledger-panel px-4 py-3">
+                <h3 className="kicker mb-2">Approval log</h3>
                 <p className="text-[11px] text-[var(--text-muted)]">
                     No approvals yet. Submit the draft to trigger the workflow.
                 </p>
@@ -606,10 +613,8 @@ function ApprovalLog({ detail }: { detail: NoticeResponseDetail }) {
         );
     }
     return (
-        <div className="surface-card p-4">
-            <h3 className="text-[12px] uppercase tracking-wider text-[var(--text-muted)] mb-3">
-                Approval log ({detail.approvals.length})
-            </h3>
+        <div className="ledger-panel p-4">
+            <h3 className="kicker mb-3">Approval log ({detail.approvals.length})</h3>
             <ul className="space-y-2">
                 {detail.approvals.map((a) => {
                     const color = a.decision === "approved" ? "var(--success)" : "var(--danger)";
@@ -626,7 +631,7 @@ function ApprovalLog({ detail }: { detail: NoticeResponseDetail }) {
                                     {a.stage}
                                 </span>
                                 <span style={{ color }}>{a.decision}</span>
-                                <span className="text-[10px] text-[var(--text-muted)] ml-auto tabular-nums">
+                                <span className="text-[10px] text-[var(--text-muted)] ml-auto font-mono tabular-nums">
                                     {new Date(a.created_at).toLocaleString()}
                                 </span>
                             </div>

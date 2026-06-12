@@ -46,11 +46,11 @@ DEMO_PASSWORD = "demo1234"
 
 # username, email, role (v1.0 admin/editor/viewer), compliance_role
 USER_SPECS: list[tuple[str, str, str, str]] = [
-    ("staff_demo",    "staff.demo@taxsync.local",    "editor", "staff"),
-    ("legal_demo",    "legal.demo@taxsync.local",    "editor", "legal_team"),
-    ("cfo_demo",      "cfo.demo@taxsync.local",      "editor", "cfo"),
-    ("auditor_demo",  "auditor.demo@taxsync.local",  "viewer", "auditor"),
-    ("ca_demo",       "ca.demo@taxsync.local",       "admin",  "ca_consultant"),
+    ("staff_demo",    "staff.demo@financeos.local",    "editor", "staff"),
+    ("legal_demo",    "legal.demo@financeos.local",    "editor", "legal_team"),
+    ("cfo_demo",      "cfo.demo@financeos.local",      "editor", "cfo"),
+    ("auditor_demo",  "auditor.demo@financeos.local",  "viewer", "auditor"),
+    ("ca_demo",       "ca.demo@financeos.local",       "admin",  "ca_consultant"),
 ]
 
 

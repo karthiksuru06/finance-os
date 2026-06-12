@@ -230,6 +230,59 @@ def response_time_endpoint(
 
 
 @router.get(
+    "/notices-register/export",
+    summary="Download the full notices register as CSV",
+)
+def export_notices_register(
+    membership: ClientMembership = Depends(
+        require_compliance_permission(CompliancePermission.REPORT_EXPORT)
+    ),
+    db: Session = Depends(get_db),
+):
+    """Raw working-papers export: one row per notice for the active client
+    with identifiers, dates, financials and risk — the sheet a CA opens
+    in Excel. Deliberately point-in-time, like the other exports.
+    """
+    _reject_cross_client_mode()
+    notices = (
+        db.query(ComplianceNotice)
+        .filter(ComplianceNotice.client_id == membership.client_id)
+        .order_by(ComplianceNotice.id)
+        .all()
+    )
+    rows = [
+        {
+            "id": n.id,
+            "notice_number": n.notice_number,
+            "authority": n.authority,
+            "status": n.status,
+            "received_date": n.received_date.isoformat() if n.received_date else "",
+            "response_deadline": n.response_deadline.isoformat() if n.response_deadline else "",
+            "hearing_date": n.hearing_date.isoformat() if n.hearing_date else "",
+            "appeal_deadline": n.appeal_deadline.isoformat() if n.appeal_deadline else "",
+            "tax_demand": n.tax_demand or "",
+            "interest": n.interest or "",
+            "penalty": n.penalty or "",
+            "total_liability": n.total_liability or "",
+            "risk_score": n.risk_score or "",
+            "risk_tier": n.risk_tier or "",
+            "legal_sections": "; ".join(n.legal_sections or []),
+        }
+        for n in notices
+    ]
+    buf = _csv_stream(
+        headers=[
+            "id", "notice_number", "authority", "status",
+            "received_date", "response_deadline", "hearing_date",
+            "appeal_deadline", "tax_demand", "interest", "penalty",
+            "total_liability", "risk_score", "risk_tier", "legal_sections",
+        ],
+        rows=rows,
+    )
+    return _csv_response(buf, "notices_register")
+
+
+@router.get(
     "/penalty-by-authority/export",
     summary="Download penalty-by-authority aggregation as CSV",
 )

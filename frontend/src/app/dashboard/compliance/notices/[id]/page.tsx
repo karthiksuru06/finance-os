@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { parseISO, formatDistanceToNow } from "date-fns";
-import { FiArrowLeft, FiEdit3, FiCalendar, FiAlertOctagon } from "react-icons/fi";
+import { FiArrowLeft, FiEdit3 } from "react-icons/fi";
 import { complianceApi } from "@/lib/api/compliance";
 import type { ComplianceNotice, RiskTier } from "@/types/compliance";
 import { AuthorityBadge } from "@/components/compliance/AuthorityBadge";
@@ -20,14 +20,15 @@ import { FileDropzone } from "@/components/compliance/FileDropzone";
 import { TIER_CONFIG } from "@/components/compliance/RiskTierDot";
 import NoticeAISection from "@/components/compliance/NoticeAISection";
 import { ExtractionProvenanceDisclosure } from "@/components/compliance/ExtractionProvenanceDisclosure";
+import { PageHeader, type PageStat } from "@/components/ui/PageHeader";
 
 /**
- * Notice detail — enterprise hero + UI-SPEC §2 two-column 40/60 body.
+ * Notice detail — Workbench v6 PageHeader + UI-SPEC §2 two-column 40/60 body.
  *
- * Hero (top): risk-tier color stripe on the left, large notice number,
- * authority + status + risk pills, deadline countdown chip, "Draft response"
- * action. Body: lg:grid-cols-5 — LEFT 40% metadata/workflow/chain,
- * RIGHT 60% activity/attachments/upload (stacks below lg, LEFT first).
+ * Header: mono kicker, serif notice number, mono stat strip (deadline /
+ * liability / risk tier / authority), "Draft response" action. Body:
+ * lg:grid-cols-5 — LEFT 40% metadata/workflow/chain, RIGHT 60%
+ * activity/attachments/upload (stacks below lg, LEFT first).
  */
 
 function isOverdue(n: ComplianceNotice): boolean {
@@ -138,8 +139,40 @@ export default function NoticeDetailPage() {
     const notice = noticeQ.data;
     const overdue = isOverdue(notice);
     const tier = notice.risk_tier as RiskTier | null;
-    const stripeColor = tier ? TIER_CONFIG[tier]?.color ?? "var(--border-default)" : "var(--border-default)";
     const countdown = deadlineCountdown(notice);
+
+    const tierTone: PageStat["tone"] =
+        tier === "critical" || tier === "high"
+            ? "danger"
+            : tier === "medium"
+            ? "warning"
+            : tier === "low"
+            ? "success"
+            : "default";
+
+    const stats: PageStat[] = [
+        {
+            label: "deadline",
+            value: countdown?.label ?? "No deadline",
+            tone: countdown
+                ? countdown.tone === "info"
+                    ? "default"
+                    : countdown.tone
+                : "default",
+        },
+        {
+            label: "liability",
+            value: notice.total_liability
+                ? `₹${Number(notice.total_liability).toLocaleString("en-IN")}`
+                : "—",
+        },
+        {
+            label: "risk tier",
+            value: tier ? TIER_CONFIG[tier]?.label ?? tier : "—",
+            tone: tierTone,
+        },
+        { label: "authority", value: notice.authority },
+    ];
 
     return (
         <div className="px-6 py-8 max-w-5xl mx-auto">
@@ -151,94 +184,40 @@ export default function NoticeDetailPage() {
                 Back to dashboard
             </Link>
 
-            {/* ── Hero header ─────────────────────────────────────── */}
-            <header
-                className="surface-card relative overflow-hidden mb-6"
-                aria-label={`Notice ${notice.notice_number}`}
-            >
-                {/* Risk-tier color stripe on left edge */}
-                <span
-                    className="absolute top-0 left-0 bottom-0 w-1"
-                    style={{ backgroundColor: stripeColor }}
-                    aria-hidden
+            <PageHeader
+                kicker="Compliance / Notices"
+                title={notice.notice_number}
+                titleSuffix={`#${notice.id}`}
+                actions={
+                    <Link
+                        href={`/dashboard/compliance/notices/${notice.id}/response`}
+                        className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md bg-[var(--accent)] hover:opacity-90 text-[13px] text-[var(--accent-contrast)] font-medium transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-edge)]"
+                    >
+                        <FiEdit3 className="w-3.5 h-3.5" />
+                        Draft response
+                    </Link>
+                }
+                stats={stats}
+                className="mb-6"
+            />
+
+            <div className="mb-6 flex items-center gap-2 flex-wrap">
+                <AuthorityBadge authority={notice.authority} size="md" />
+                <StatusPill status={notice.status} overdue={overdue} size="md" />
+                <ConfidenceBadge
+                    authorityConfidence={
+                        notice.classifier_authority_confidence !== null
+                            ? Number(notice.classifier_authority_confidence)
+                            : null
+                    }
+                    typeConfidence={
+                        notice.classifier_type_confidence !== null
+                            ? Number(notice.classifier_type_confidence)
+                            : null
+                    }
+                    size="md"
                 />
-                <div className="pl-5 pr-5 py-5">
-                    <p className="microtype text-[var(--text-muted)] mb-1">
-                        {notice.authority} · Notice
-                    </p>
-                    <div className="flex items-start justify-between gap-4 flex-wrap">
-                        <div className="min-w-0">
-                            <h1 className="text-[24px] leading-[1.2] font-semibold text-[var(--text-primary)] tracking-tight font-mono break-all">
-                                {notice.notice_number}
-                            </h1>
-                            <div className="mt-3 flex items-center gap-2 flex-wrap">
-                                <AuthorityBadge authority={notice.authority} size="md" />
-                                <StatusPill
-                                    status={notice.status}
-                                    overdue={overdue}
-                                    size="md"
-                                />
-                                <ConfidenceBadge
-                                    authorityConfidence={
-                                        notice.classifier_authority_confidence !== null
-                                            ? Number(notice.classifier_authority_confidence)
-                                            : null
-                                    }
-                                    typeConfidence={
-                                        notice.classifier_type_confidence !== null
-                                            ? Number(notice.classifier_type_confidence)
-                                            : null
-                                    }
-                                    size="md"
-                                />
-                                {countdown && (
-                                    <span
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11.5px] font-medium border"
-                                        style={
-                                            countdown.tone === "danger"
-                                                ? {
-                                                      backgroundColor: "var(--danger-soft)",
-                                                      color: "var(--danger)",
-                                                      borderColor:
-                                                          "color-mix(in srgb, var(--danger) 30%, transparent)",
-                                                  }
-                                                : countdown.tone === "warning"
-                                                ? {
-                                                      backgroundColor: "var(--warning-soft)",
-                                                      color: "var(--warning)",
-                                                      borderColor:
-                                                          "color-mix(in srgb, var(--warning) 30%, transparent)",
-                                                  }
-                                                : {
-                                                      backgroundColor: "var(--info-soft)",
-                                                      color: "var(--info)",
-                                                      borderColor:
-                                                          "color-mix(in srgb, var(--info) 30%, transparent)",
-                                                  }
-                                        }
-                                    >
-                                        {countdown.tone === "danger" ? (
-                                            <FiAlertOctagon className="w-3.5 h-3.5" />
-                                        ) : (
-                                            <FiCalendar className="w-3.5 h-3.5" />
-                                        )}
-                                        {countdown.label}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                            <Link
-                                href={`/dashboard/compliance/notices/${notice.id}/response`}
-                                className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-strong)] text-[13px] text-[var(--accent-contrast)] font-medium transition-colors shadow-[var(--shadow-sm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-edge)]"
-                            >
-                                <FiEdit3 className="w-3.5 h-3.5" />
-                                Draft response
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </header>
+            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
                 <div className="lg:col-span-2 space-y-6">

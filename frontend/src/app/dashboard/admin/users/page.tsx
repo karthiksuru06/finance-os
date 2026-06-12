@@ -15,6 +15,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { adminApi, extractErrorMessage } from "@/lib/api";
 import { Skeleton } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 import DeleteUserModal from "@/components/admin/DeleteUserModal";
 
 export const dynamic = "force-dynamic";
@@ -62,10 +63,8 @@ const UserRow = React.memo(function UserRow({
 }: UserRowProps) {
     const isSelf = u.id === currentUserId;
     return (
-        <tr
-            className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)] transition-colors"
-        >
-            <td className="px-4 py-3">
+        <tr>
+            <td>
                 <Link
                     href={`/dashboard/admin/users/${u.id}`}
                     className="group inline-flex items-center gap-2 cursor-pointer"
@@ -82,7 +81,7 @@ const UserRow = React.memo(function UserRow({
                     <FiArrowRight className="w-3 h-3 text-[var(--text-subtle)] opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
             </td>
-            <td className="px-4 py-3">
+            <td>
                 <select
                     value={u.role}
                     onChange={(e) => onRoleChange(u, e.target.value)}
@@ -94,7 +93,7 @@ const UserRow = React.memo(function UserRow({
                     <option value="viewer">Viewer</option>
                 </select>
             </td>
-            <td className="px-4 py-3">
+            <td>
                 <button
                     onClick={() => onStatusToggle(u)}
                     disabled={isSelf}
@@ -107,18 +106,18 @@ const UserRow = React.memo(function UserRow({
                     {u.is_active ? "Active" : "Inactive"}
                 </button>
             </td>
-            <td className="px-4 py-3">
+            <td>
                 <span className="text-xs text-[var(--text-muted)]">
                     {u.auth_provider}
                 </span>
             </td>
-            <td className="px-4 py-3">
-                <span className="text-sm text-[var(--text-primary)] tabular-nums">
+            <td>
+                <span className="text-sm text-[var(--text-primary)] font-mono tabular-nums">
                     {u.document_count}
                 </span>
             </td>
-            <td className="px-4 py-3">
-                <span className="text-xs text-[var(--text-muted)]">
+            <td>
+                <span className="text-xs text-[var(--text-muted)] font-mono">
                     {new Date(u.created_at).toLocaleDateString("en-IN", {
                         day: "numeric",
                         month: "short",
@@ -126,7 +125,7 @@ const UserRow = React.memo(function UserRow({
                     })}
                 </span>
             </td>
-            <td className="px-4 py-3 text-right">
+            <td className="text-right">
                 <button
                     onClick={() => onDelete(u)}
                     disabled={isSelf}

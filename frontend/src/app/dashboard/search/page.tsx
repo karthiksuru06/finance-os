@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { documentsApi } from "@/lib/api";
 import { ConfidenceBadge, CategoryBadge } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { FiSearch, FiFileText } from "react-icons/fi";
 import toast from "react-hot-toast";
 
@@ -66,15 +67,17 @@ export default function SearchPage() {
     };
 
     const inputClass =
-        "w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] transition-colors";
-    const labelClass = "block text-xs text-[var(--text-muted)] mb-1";
+        "w-full h-10 px-3 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md text-sm text-[var(--text-primary)] placeholder:font-mono placeholder:text-[12px] placeholder:text-[var(--text-subtle)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] transition-colors";
+    const labelClass = "block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)] mb-1.5";
 
     return (
         <div>
-            <div className="mb-8">
-                <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">Search</h1>
-                <p className="text-sm text-[var(--text-muted)] mt-1">Find documents by content or keywords</p>
-            </div>
+            <PageHeader
+                kicker="Workspace"
+                title="Search"
+                subtitle="Find documents by content or keywords"
+                stats={searched ? [{ label: "results", value: results.length, tone: results.length > 0 ? "accent" : "default" }] : undefined}
+            />
 
             <form onSubmit={handleSearch} className="mb-8 space-y-4">
                 {/* Main search bar */}
@@ -87,14 +90,14 @@ export default function SearchPage() {
                             type="text"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            className="w-full pl-9 pr-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md text-sm text-[var(--text-primary)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] transition-colors"
+                            className="w-full h-10 pl-9 pr-3 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md text-sm text-[var(--text-primary)] placeholder:font-mono placeholder:text-[12px] placeholder:text-[var(--text-subtle)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] transition-colors"
                             placeholder="Search by content, keywords..."
                         />
                     </div>
                     <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] transition-colors cursor-pointer"
+                        className="h-10 px-3 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] transition-colors cursor-pointer"
                     >
                         <option value="">All</option>
                         {categories.filter(Boolean).map((c) => (
@@ -104,14 +107,14 @@ export default function SearchPage() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="px-4 py-2 text-sm font-medium bg-[var(--accent)] text-[var(--accent-contrast)] rounded-md hover:bg-[var(--accent-strong)] disabled:opacity-50 transition-colors cursor-pointer"
+                        className="h-10 px-4 text-sm font-medium bg-[var(--accent)] text-[var(--accent-contrast)] rounded-md hover:bg-[var(--accent-strong)] disabled:opacity-50 transition-colors cursor-pointer"
                     >
                         {loading ? "..." : "Search"}
                     </button>
                 </div>
 
                 {/* Filter panel */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 bg-[var(--bg-muted)] border border-[var(--border-default)] rounded-lg">
+                <div className="ledger-panel grid grid-cols-2 md:grid-cols-4 gap-3 p-4">
                     <div>
                         <label className={labelClass}>Date from</label>
                         <input
@@ -159,23 +162,26 @@ export default function SearchPage() {
 
             {searched && (
                 <div>
-                    <p className="text-xs text-[var(--text-muted)] mb-4">
+                    <p className="font-mono tabular-nums text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-4">
                         {results.length} result{results.length !== 1 ? "s" : ""}
                     </p>
                     {results.length > 0 ? (
-                        <div className="surface-card divide-y divide-[var(--border-subtle)] overflow-hidden">
+                        <div className="ledger-panel divide-y divide-[var(--border-subtle)] overflow-hidden">
                             {results.map((doc) => (
                                 <div
                                     key={doc.id}
                                     onClick={() => router.push(`/dashboard/documents/${doc.id}`)}
                                     className="list-row px-5 py-4 cursor-pointer"
                                 >
-                                    <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
+                                    <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1">
                                         <FiFileText className="w-4 h-4 text-[var(--text-subtle)] shrink-0" />
                                         <span className="text-sm font-medium text-[var(--text-primary)] truncate max-w-[60vw] sm:max-w-none">{doc.original_filename}</span>
                                         <CategoryBadge category={doc.category} />
                                         <span className="hidden sm:inline-flex"><ConfidenceBadge score={doc.confidence_score ?? 0} /></span>
                                     </div>
+                                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-subtle)] mb-1.5 ml-7">
+                                        #{doc.id} &middot; {doc.category || "uncategorized"} &middot; {doc.status}
+                                    </p>
                                     {doc.extracted_text && (
                                         <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-2 ml-7">
                                             {doc.extracted_text.substring(0, 200)}

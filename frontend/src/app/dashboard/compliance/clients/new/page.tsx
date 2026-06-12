@@ -7,6 +7,7 @@ import { StepDetails } from "@/components/compliance/OnboardingWizard/StepDetail
 import { StepRegistrations } from "@/components/compliance/OnboardingWizard/StepRegistrations";
 import { StepTeam } from "@/components/compliance/OnboardingWizard/StepTeam";
 import { StepImport } from "@/components/compliance/OnboardingWizard/StepImport";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /**
  * Onboarding wizard page (D-16).
@@ -30,6 +31,14 @@ export default function OnboardingPage() {
 
     return (
         <>
+            <div className="max-w-2xl mx-auto px-6 pt-8">
+                <PageHeader
+                    kicker="Compliance"
+                    title="Onboard client"
+                    subtitle="Details, registrations, team and import — progress is saved as you go."
+                    className="mb-0"
+                />
+            </div>
             {showResume && (
                 <div className="max-w-2xl mx-auto mt-6 px-6">
                     <div
@@ -56,7 +65,7 @@ export default function OnboardingPage() {
                             <button
                                 type="button"
                                 onClick={() => setShowResume(false)}
-                                className="px-3 py-1 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-xs hover:bg-[var(--accent-strong)] transition-colors"
+                                className="px-3 py-1 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-xs hover:opacity-95 transition-opacity"
                             >
                                 Resume
                             </button>

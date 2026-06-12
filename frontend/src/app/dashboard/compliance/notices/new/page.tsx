@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
 import { useCurrentClient } from "@/stores/currentClientStore";
 import { ExtractionPreviewForm } from "@/components/compliance/ExtractionPreviewForm";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /**
  * Notice creation — Phase 17 D-26 upload-first.
@@ -20,13 +21,11 @@ export default function NewNoticePage() {
     if (activeClientId === null) {
         return (
             <div className="px-6 py-8 max-w-3xl mx-auto">
-                <h1 className="text-lg font-semibold text-[var(--text-primary)] mb-1">
-                    Upload notice
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)]">
-                    Select a client from the switcher first, then return here to
-                    upload a notice.
-                </p>
+                <PageHeader
+                    kicker="Compliance / Notices"
+                    title="Upload notice"
+                    subtitle="Select a client from the switcher first, then return here to upload a notice."
+                />
             </div>
         );
     }
@@ -41,13 +40,12 @@ export default function NewNoticePage() {
                 Back to dashboard
             </Link>
 
-            <h1 className="text-lg font-semibold text-[var(--text-primary)] mb-1">
-                New notice
-            </h1>
-            <p className="text-[13px] text-[var(--text-muted)] mb-6">
-                Drop the notice file to let AI pre-fill the form, or skip to
-                manual entry.
-            </p>
+            <PageHeader
+                kicker="Compliance / Notices"
+                title="New notice"
+                subtitle="Drop the notice file to let AI pre-fill the form, or skip to manual entry."
+                className="mb-6"
+            />
 
             <ExtractionPreviewForm activeClientId={activeClientId} />
         </div>

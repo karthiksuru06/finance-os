@@ -3,12 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import {
-    FiArrowLeft,
-    FiCalendar,
-    FiAlertTriangle,
-    FiInfo,
-} from "react-icons/fi";
+import { FiArrowLeft, FiInfo } from "react-icons/fi";
 import { complianceApi } from "@/lib/api/compliance";
 import { useCurrentClient } from "@/stores/currentClientStore";
 import type {
@@ -18,6 +13,7 @@ import type {
 } from "@/types/compliance";
 import { AUTHORITY_CONFIG } from "@/components/compliance/AuthorityBadge";
 import { Skeleton } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /** Local-only widening of the CalendarEntry shape so we can render notice
  *  response-deadlines on the same grid without touching the canonical
@@ -154,24 +150,25 @@ export default function CalendarPage() {
                 Back to dashboard
             </Link>
 
-            <header className="mb-6">
-                <div className="flex items-center gap-3 mb-2">
-                    <FiCalendar className="w-5 h-5 text-[var(--accent)]" />
-                    <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
-                        Compliance calendar
-                    </h1>
-                </div>
-                <p className="text-[13px] text-[var(--text-muted)]">
-                    Indian statutory filing deadlines + gazetted holidays for FY {year - 1}-{String(year).slice(2)}.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Compliance / Calendar"
+                title="Compliance calendar"
+                titleSuffix={`FY ${year - 1}-${String(year).slice(2)}`}
+                subtitle="Indian statutory filing deadlines + gazetted holidays for the selected month."
+                actions={
+                    <>
+                        <ExportIcsButton />
+                        <YearMonthPicker
+                            year={year} month={month}
+                            onYear={setYear} onMonth={setMonth}
+                        />
+                    </>
+                }
+                className="mb-6"
+            />
 
             {/* Filters */}
             <div className="mb-6 flex flex-wrap items-center gap-3">
-                <YearMonthPicker
-                    year={year} month={month}
-                    onYear={setYear} onMonth={setMonth}
-                />
                 <AuthoritySelect value={authorityFilter} onChange={setAuthorityFilter} />
                 <CategorySelect value={categoryFilter} onChange={setCategoryFilter} />
                 <span className="ml-auto text-[12px] text-[var(--text-muted)] tabular-nums">
@@ -192,6 +189,36 @@ export default function CalendarPage() {
 
             <Legend />
         </div>
+    );
+}
+
+/** Download every live deadline as an .ics file for Google/Outlook. */
+function ExportIcsButton() {
+    const [busy, setBusy] = useState(false);
+    const handleExport = async () => {
+        setBusy(true);
+        try {
+            const { data } = await complianceApi.downloadCalendarFeed();
+            const url = URL.createObjectURL(
+                new Blob([data], { type: "text/calendar" })
+            );
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "financeos-deadlines.ics";
+            a.click();
+            URL.revokeObjectURL(url);
+        } finally {
+            setBusy(false);
+        }
+    };
+    return (
+        <button
+            onClick={handleExport}
+            disabled={busy}
+            className="h-8 px-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-[12px] text-[var(--text-muted)] hover:border-[var(--accent-edge)] hover:text-[var(--text-primary)] transition-colors cursor-pointer disabled:opacity-50 font-mono"
+        >
+            {busy ? "Exporting…" : "Export .ics"}
+        </button>
     );
 }
 
@@ -219,7 +246,7 @@ function YearMonthPicker({
         } else onMonth(month + 1);
     };
     return (
-        <div className="inline-flex items-center gap-2 px-3 h-9 rounded bg-[var(--bg-elevated)] border border-[var(--border-default)]">
+        <div className="inline-flex items-center gap-2 px-3 h-9 rounded bg-[var(--bg-surface)] border border-[var(--border-default)]">
             <button
                 type="button"
                 onClick={goPrev}
@@ -228,7 +255,7 @@ function YearMonthPicker({
             >
                 ‹
             </button>
-            <span className="text-[13px] text-[var(--text-primary)] font-medium min-w-[80px] text-center">
+            <span className="text-[12px] font-mono tabular-nums text-[var(--text-primary)] font-medium min-w-[80px] text-center">
                 {MONTH_NAMES[month - 1]} {year}
             </span>
             <button
@@ -255,7 +282,7 @@ function AuthoritySelect({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             className="
-                h-9 px-3 rounded bg-[var(--bg-elevated)] border border-[var(--border-default)]
+                h-9 px-3 rounded bg-[var(--bg-surface)] border border-[var(--border-default)]
                 text-[13px] text-[var(--text-primary)]
                 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
             "
@@ -283,7 +310,7 @@ function CategorySelect({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             className="
-                h-9 px-3 rounded bg-[var(--bg-elevated)] border border-[var(--border-default)]
+                h-9 px-3 rounded bg-[var(--bg-surface)] border border-[var(--border-default)]
                 text-[13px] text-[var(--text-primary)]
                 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
             "
@@ -323,12 +350,12 @@ function MonthGrid({
     const todayIso = new Date().toISOString().slice(0, 10);
 
     return (
-        <div className="rounded border border-[var(--border-default)] overflow-hidden bg-[var(--bg-elevated)]">
-            <div className="grid grid-cols-7 bg-[var(--bg-muted)] border-b border-[var(--border-default)]">
+        <div className="ledger-panel overflow-hidden">
+            <div className="grid grid-cols-7 bg-[var(--bg-muted)] border-b border-[var(--border-subtle)]">
                 {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
                     <div
                         key={d}
-                        className="px-2 py-2 text-[10px] uppercase tracking-wider text-[var(--text-muted)] text-center"
+                        className="px-2 py-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[var(--text-subtle)] text-center"
                     >
                         {d}
                     </div>
@@ -351,7 +378,7 @@ function MonthGrid({
                             key={c.iso}
                             className={`
                                 relative border-r border-b border-[var(--border-subtle)] p-2 min-h-[96px]
-                                ${isWeekend ? "bg-[var(--bg-muted)]" : "bg-[var(--bg-elevated)]"}
+                                ${isWeekend ? "bg-[var(--bg-muted)]" : "bg-[var(--bg-surface)]"}
                                 ${isToday ? "ring-1 ring-inset ring-[var(--accent)]" : ""}
                             `}
                         >
@@ -400,8 +427,8 @@ function DayEntry({ entry }: { entry: CalendarItem }) {
         return (
             <div
                 className="
-                    text-[10px] px-1.5 py-0.5 rounded
-                    bg-[var(--bg-muted)] text-[var(--text-secondary)] border border-[var(--border-default)]
+                    text-[10px] px-1.5 py-0.5 rounded-full
+                    bg-[var(--bg-muted)] text-[var(--text-secondary)] border border-[var(--border-subtle)]
                     truncate
                 "
                 title={entry.label}
@@ -426,7 +453,7 @@ function DayEntry({ entry }: { entry: CalendarItem }) {
         return (
             <Link
                 href={`/dashboard/compliance/notices/${entry.notice_id}`}
-                className="block text-[10px] px-1.5 py-0.5 rounded truncate font-medium hover:brightness-95"
+                className="block text-[10px] px-1.5 py-0.5 rounded-full truncate font-medium hover:brightness-95"
                 style={{
                     backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`,
                     color: textColor,
@@ -441,7 +468,7 @@ function DayEntry({ entry }: { entry: CalendarItem }) {
 
     return (
         <div
-            className="text-[10px] px-1.5 py-0.5 rounded truncate font-medium"
+            className="text-[10px] px-1.5 py-0.5 rounded-full truncate font-medium"
             style={{
                 backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`,
                 color: textColor,
@@ -456,7 +483,7 @@ function DayEntry({ entry }: { entry: CalendarItem }) {
 
 function Legend() {
     return (
-        <div className="mt-6 flex items-start gap-2 rounded border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2">
+        <div className="ledger-panel mt-6 flex items-start gap-2 px-3 py-2">
             <FiInfo className="w-3.5 h-3.5 text-[var(--text-muted)] mt-0.5 shrink-0" />
             <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
                 Indian statutory deadlines (GSTR, TDS, Advance Tax, ITR, MCA AOC-4 / MGT-7) are

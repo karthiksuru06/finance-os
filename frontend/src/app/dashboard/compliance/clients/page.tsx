@@ -13,6 +13,7 @@ import {
     type Client,
     type Membership,
 } from "@/types/compliance";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /**
  * Clients list page (CLIENT-01..03).
@@ -133,9 +134,9 @@ export default function ClientsListPage() {
                 <Link
                     href="/dashboard/compliance/clients/new"
                     className="
-                        inline-flex items-center gap-2 px-4 py-2 rounded-md
+                        inline-flex items-center gap-2 h-9 px-4 rounded-md
                         bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
-                        hover:bg-[var(--accent-strong)] transition-colors
+                        hover:opacity-95 transition-opacity
                         focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
                     "
                 >
@@ -148,22 +149,27 @@ export default function ClientsListPage() {
 
     return (
         <div className="px-6 py-8 max-w-5xl mx-auto">
-            <div className="flex items-center justify-between mb-6">
-                <h1 className="text-lg font-semibold text-[var(--text-primary)]">Clients</h1>
-                <Link
-                    href="/dashboard/compliance/clients/new"
-                    className="
-                        inline-flex items-center gap-2 px-3 py-1.5 rounded-md
-                        bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
-                        hover:bg-[var(--accent-strong)] transition-colors
-                        focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
-                    "
-                >
-                    <FiPlus className="w-3.5 h-3.5" />
-                    Onboard client
-                </Link>
-            </div>
-            <div className="space-y-2">
+            <PageHeader
+                kicker="Compliance"
+                title="Clients"
+                subtitle="Every client your firm manages, with their registrations and team."
+                actions={
+                    <Link
+                        href="/dashboard/compliance/clients/new"
+                        className="
+                            inline-flex items-center gap-2 h-9 px-4 rounded-md
+                            bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
+                            hover:opacity-95 transition-opacity
+                            focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
+                        "
+                    >
+                        <FiPlus className="w-3.5 h-3.5" />
+                        Onboard client
+                    </Link>
+                }
+                stats={[{ label: "clients", value: memberships.length, tone: "accent" }]}
+            />
+            <div className="ledger-panel divide-y divide-[var(--border-subtle)]">
                 {memberships.map((m) => {
                     const c = clientById.get(m.client_id);
                     return (
@@ -172,11 +178,9 @@ export default function ClientsListPage() {
                             href={`/dashboard/compliance/clients/${m.client_id}`}
                             onClick={() => setActiveClientId(m.client_id)}
                             className="
-                                block p-4 rounded-md
-                                bg-[var(--bg-elevated)] border border-[var(--border-default)]
-                                hover:border-[var(--border-emphasis)] hover:bg-[var(--bg-hover)] transition-colors
-                                focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
-                                shadow-[var(--shadow-sm)]
+                                block px-4 py-3.5 list-row
+                                hover:bg-[var(--bg-hover)] transition-colors
+                                focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-edge)]
                             "
                         >
                             <div className="flex items-center justify-between gap-3">
@@ -185,7 +189,7 @@ export default function ClientsListPage() {
                                         {c?.name ?? `Client #${m.client_id}`}
                                     </p>
                                     {c && (
-                                        <p className="text-[11.5px] text-[var(--text-muted)] mt-0.5 truncate">
+                                        <p className="text-[11px] font-mono uppercase tracking-wide text-[var(--text-muted)] mt-0.5 truncate">
                                             {c.client_type
                                                 .replace("_", " ")
                                                 .toUpperCase()}
@@ -193,7 +197,7 @@ export default function ClientsListPage() {
                                         </p>
                                     )}
                                 </div>
-                                <span className="text-[11px] text-[var(--text-muted)] uppercase tracking-wider shrink-0">
+                                <span className="text-[10.5px] font-mono text-[var(--text-muted)] uppercase tracking-wider shrink-0">
                                     {COMPLIANCE_ROLE_LABELS[m.compliance_role]}
                                 </span>
                             </div>

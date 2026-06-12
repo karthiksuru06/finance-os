@@ -235,6 +235,78 @@ body > * { position: relative; z-index: 1; }
     min-height: 24px;
 }
 
+/* ───────────────────────────────────────────────────────────
+ * Workbench v6 — in-app ledger language
+ * Serif display headers + mono kickers + hairline data tables.
+ * ─────────────────────────────────────────────────────────── */
+
+/* Kicker — mono route/context label above a page title */
+.kicker {
+    font-family: var(--font-mono), 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--text-subtle);
+}
+
+/* Ledger panel — flat hairline container; quieter than surface-card,
+ * no hover lift. The workhorse wrapper for tables and detail sections. */
+.ledger-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+}
+
+/* Ledger table — uppercase mono column heads, hairline rows,
+ * tabular numerals. Dense by design. */
+.ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.ledger-table th {
+    font-family: var(--font-mono), 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-subtle);
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border-default);
+    white-space: nowrap;
+}
+.ledger-table td {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+.ledger-table tbody tr { transition: background-color 120ms ease; }
+.ledger-table tbody tr:hover { background: var(--bg-hover); }
+.ledger-table tbody tr:last-child td { border-bottom: none; }
+
+/* Stat block — mono figure with a microtype caption, used in header strips */
+.stat-figure {
+    font-family: var(--font-mono), 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+/* Statusline — fixed bottom rail of the workbench shell */
+.statusline {
+    font-family: var(--font-mono), 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+}
+
 /* AI chat typing-indicator dots — three staggered pulses */
 @keyframes ai-typing {
     0%, 60%, 100% {

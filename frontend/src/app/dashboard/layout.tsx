@@ -37,13 +37,12 @@ import {
 } from "react-icons/fi";
 
 /**
- * Compliance Noir sidebar — refined.
+ * Workbench v6 shell.
  *
- * Nav grouped into 4 sections with microtype dividers so a CA scanning
- * the rail has a visual hierarchy that matches her mental model.
- *
- * Active item gets a 2px brand-blue accent bar on the left edge plus a
- * subtle background tint. Hover is colour-only, no layout shift.
+ * The in-app chrome is an instrument, not a website: mono wordmark,
+ * a tenant SCOPE block, flat hairline nav with running two-digit
+ * indexes (mirroring the landing's module index), breadcrumb topbar,
+ * and a terminal statusline pinned to the bottom edge.
  */
 type NavItem = {
     href: string;
@@ -57,16 +56,15 @@ type NavGroup = {
     items: NavItem[];
 };
 
-// Phase 17 sidebar IA: only daily-use task navigation lives in the
-// sidebar. Profile (Account, Email center, AI assistant) and Admin
-// (Admin panel, Organizations, Model eval) live in the UserMenu popover
-// off the user cluster at the bottom of the sidebar -- one click away
-// without cluttering the daily nav.
+// Sidebar IA: only daily-use task navigation lives in the rail. Profile
+// (Account, Email center, AI assistant) and Admin (Admin panel,
+// Organizations, Model eval) live in the UserMenu popover off the user
+// cluster at the bottom — one click away without cluttering daily nav.
 const NAV_GROUPS: NavGroup[] = [
     {
-        label: "Core",
+        label: "Console",
         items: [
-            { href: "/dashboard", icon: FiHome, label: "Command Center", roles: ["admin", "editor", "viewer"] },
+            { href: "/dashboard", icon: FiHome, label: "Command center", roles: ["admin", "editor", "viewer"] },
         ],
     },
     {
@@ -98,39 +96,37 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 // Dashboard pages are all auth-gated (redirect to /login on unauthenticated
-// access). They have no business being statically prerendered — the Phase 16
+// access). They have no business being statically prerendered — the
 // useQuery in the co-brand sidebar would crash at build time. force-dynamic
 // is the cheapest correct knob; cascades to every nested dashboard route.
 export const dynamic = "force-dynamic";
 
+const SIDEBAR_W = "w-[236px]";
+const MAIN_ML = "md:ml-[236px]";
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     // One QueryClient for the entire dashboard tree — covers the sidebar
     // active-client fetch, the AI credential lookup, every notice/invoice
-    // detail query. Compliance pages inside used to mount their own client;
-    // that's now redundant but kept for backwards-compat without breakage.
+    // detail query.
     const [queryClient] = useState(
         () =>
             new QueryClient({
                 defaultOptions: {
                     queries: {
-                        // Bumped 30s → 60s: the data source is a remote
-                        // Supabase pooler reached over the WARP tunnel, so
-                        // each refetch costs ~0.7–3s. A longer stale window
-                        // makes a revisit inside 60s render cached data
-                        // instantly instead of re-spinning.
+                        // The data source can be a remote pooler, so each
+                        // refetch costs ~0.7–3s. A longer stale window makes
+                        // a revisit inside 60s render cached data instantly.
                         staleTime: 60_000,
-                        // Keep results in cache for 5 min after a query goes
-                        // unused so back/forward navigation between dashboard
-                        // pages restores instantly rather than refetching.
+                        // Keep results for 5 min after a query goes unused so
+                        // back/forward navigation restores instantly.
                         gcTime: 300_000,
                         // NOTE: deliberately NOT setting placeholderData:
                         // keepPreviousData globally. The always-mounted
                         // ["client", activeClientId] query re-keys in place on
                         // a client switch; keepPreviousData would then render
-                        // the PREVIOUS tenant's name/logo (and a deep-link to
-                        // it) for the whole refetch window — a multi-tenant
-                        // identity-confusion bug. Scope keepPreviousData to a
-                        // specific paginated query if one ever needs it.
+                        // the PREVIOUS tenant's name/logo for the whole
+                        // refetch window — a multi-tenant identity-confusion
+                        // bug. Scope keepPreviousData per-query if needed.
                         refetchOnWindowFocus: false,
                         refetchOnReconnect: true,
                         retry: 1,
@@ -146,6 +142,65 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
 }
 
+/** Breadcrumb trail derived from the pathname — mono, uppercase. */
+function Breadcrumbs({ pathname }: { pathname: string }) {
+    const segments = pathname.split("/").filter(Boolean);
+    // Drop the leading "dashboard" — the wordmark already anchors home.
+    const trail = segments[0] === "dashboard" ? segments.slice(1) : segments;
+    const parts = trail.length === 0 ? ["command center"] : trail;
+
+    return (
+        <nav aria-label="Breadcrumb" className="min-w-0 hidden lg:block">
+            <ol className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                <li className="shrink-0">
+                    <Link
+                        href="/dashboard"
+                        className="hover:text-[var(--text-muted)] transition-colors"
+                    >
+                        console
+                    </Link>
+                </li>
+                {parts.map((seg, i) => (
+                    <li key={i} className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-[var(--border-emphasis)]">/</span>
+                        <span
+                            className={`truncate ${
+                                i === parts.length - 1
+                                    ? "text-[var(--text-secondary)]"
+                                    : ""
+                            }`}
+                        >
+                            {/^\d+$/.test(seg) ? `#${seg}` : seg.replace(/-/g, " ")}
+                        </span>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+    );
+}
+
+/** Statusline clock — mounted-only to avoid a hydration mismatch. */
+function StatusClock() {
+    const [now, setNow] = useState<string | null>(null);
+    useEffect(() => {
+        const fmt = () =>
+            new Date()
+                .toLocaleString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                })
+                .toUpperCase();
+        setNow(fmt());
+        const t = setInterval(() => setNow(fmt()), 30_000);
+        return () => clearInterval(t);
+    }, []);
+    if (!now) return null;
+    return <span suppressHydrationWarning>{now}</span>;
+}
+
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     const { user, isLoading, logout } = useAuth();
     const router = useRouter();
@@ -158,8 +213,6 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
     // Data prefetch on link hover/focus. <Link> already prefetches the route
     // JS+RSC, but the page's data is what costs ~1s against the remote DB.
-    // Warming the React Query cache on intent (hover/focus, before the click)
-    // makes these high-traffic destinations render instantly on arrival.
     // Keyed to the same queryKey + queryFn the destination page uses, so the
     // click is a cache hit, not a duplicate fetch.
     const prefetchByHref: Record<string, () => void> = {
@@ -174,14 +227,12 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
             void queryClient.prefetchQuery({
                 queryKey: ["documents", "all"],
                 // Must mirror DocumentsPage's queryFn exactly (same key +
-                // same result shape) so the click is a cache hit, not a
-                // shape mismatch.
+                // same result shape) so the click is a cache hit.
                 queryFn: () =>
                     documentsApi.getAll().then((r) => r.data.documents ?? []),
             }),
         "/dashboard/analytics": () => {
-            // AnalyticsPage fires two queries; warm both. Keys + queryFns
-            // mirror analytics/page.tsx exactly so arrival is a cache hit.
+            // AnalyticsPage fires two queries; warm both.
             void queryClient.prefetchQuery({
                 queryKey: ["docs", "stats"],
                 queryFn: () => documentsApi.getStats().then((r) => r.data),
@@ -193,8 +244,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         },
         "/dashboard/compliance": () => {
             // Notices dashboard is scoped to the active client. Mirror the
-            // page's enabled:(activeClientId !== null) guard so we never fire
-            // the null-client fetch the page itself skips.
+            // page's enabled:(activeClientId !== null) guard.
             if (activeClientId === null) return;
             void queryClient.prefetchQuery({
                 queryKey: ["client-dashboard", activeClientId],
@@ -213,18 +263,14 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     };
 
     // Co-brand cluster: fetch the active client's name + logo so the
-    // sidebar can render its identity. Stays empty until a client is
-    // picked; cross-client mode skips the fetch and shows an "All
-    // clients" pill instead.
+    // sidebar SCOPE block can render its identity.
     const { data: activeClient } = useQuery<ClientDetail>({
         // Shared queryKey with ClientSwitcher and the clients/[id] route so
-        // React Query dedups — was emitting two GET /api/compliance/clients/{id}
-        // per page render before this alignment.
+        // React Query dedups.
         queryKey: ["client", activeClientId],
         queryFn: () =>
             complianceApi.getClient(activeClientId as number).then((r) => r.data),
-        enabled:
-            Boolean(activeClientId) && !crossClientMode && !!user,
+        enabled: Boolean(activeClientId) && !crossClientMode && !!user,
         staleTime: 60_000,
     });
 
@@ -233,8 +279,6 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     }, [user, isLoading, router]);
 
     // Soft-logout on expired-session event from the axios interceptor.
-    // Replaces a hard window.location reload so the React tree, query
-    // cache, and theme state survive the redirect.
     useEffect(() => {
         const handler = () => router.push("/login");
         window.addEventListener("auth:session-expired", handler);
@@ -247,11 +291,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     }, [pathname]);
 
     if (isLoading) {
-        // App-shell skeleton, not a lonely centered spinner. On a hard load
-        // (refresh / direct URL / post-login) the session check costs ~2-3s
-        // against the remote backend; showing the sidebar frame + a content
-        // skeleton reads as "Finance OS is booting", not a blank page. Mirrors
-        // the real <aside w-60> + <main md:ml-60> chrome below.
+        // App-shell skeleton, not a lonely centered spinner — the sidebar
+        // frame + content skeleton reads as "Finance OS is booting".
         return (
             <div
                 className="min-h-screen bg-[var(--bg-page)] flex"
@@ -260,37 +301,37 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                 aria-live="polite"
             >
                 <span className="sr-only">Loading Finance OS</span>
-                <aside className="hidden md:flex w-60 fixed left-0 top-0 h-full bg-[var(--bg-surface)] border-r border-[var(--border-default)] flex-col z-50">
-                    <div className="h-16 px-4 flex items-center gap-3 border-b border-[var(--border-default)]">
-                        <Skeleton className="w-8 h-8 rounded-md" />
-                        <div className="flex-1">
-                            <Skeleton className="h-3 w-24" />
-                            <Skeleton className="h-2 w-16 mt-2" />
-                        </div>
+                <aside className={`hidden md:flex ${SIDEBAR_W} fixed left-0 top-0 h-full bg-[var(--bg-page)] border-r border-[var(--border-default)] flex-col z-50`}>
+                    <div className="h-12 px-4 flex items-center border-b border-[var(--border-subtle)]">
+                        <Skeleton className="h-3.5 w-28" />
+                    </div>
+                    <div className="px-3 pt-3">
+                        <Skeleton className="h-14 w-full rounded-lg" />
                     </div>
                     <div className="flex-1 px-3 py-4 space-y-6">
-                        {[3, 2, 4].map((n, gi) => (
+                        {[1, 2, 5, 2].map((n, gi) => (
                             <div key={gi} className="space-y-2">
                                 <Skeleton className="h-2 w-16 ml-2 mb-1" />
                                 {Array.from({ length: n }).map((_, i) => (
-                                    <Skeleton key={i} className="h-8 w-full rounded-md" />
+                                    <Skeleton key={i} className="h-7 w-full rounded" />
                                 ))}
                             </div>
                         ))}
                     </div>
-                    <div className="px-3 py-4 border-t border-[var(--border-default)]">
+                    <div className="px-3 py-4 border-t border-[var(--border-subtle)]">
                         <Skeleton className="h-10 w-full rounded-md" />
                     </div>
                 </aside>
-                <main className="flex-1 min-w-0 md:ml-60 mt-14 md:mt-0">
-                    <div className="hidden md:flex h-14 px-6 lg:px-10 items-center justify-end border-b border-[var(--border-default)]">
-                        <Skeleton className="h-8 w-20 rounded-md" />
+                <main className={`flex-1 min-w-0 ${MAIN_ML} mt-14 md:mt-0`}>
+                    <div className="hidden md:flex h-12 px-6 lg:px-10 items-center justify-between border-b border-[var(--border-subtle)]">
+                        <Skeleton className="h-2.5 w-48" />
+                        <Skeleton className="h-7 w-64 rounded-md" />
                     </div>
                     <div className="p-6 md:p-10">
                         <div className="max-w-7xl mx-auto space-y-8">
                             <div>
-                                <Skeleton className="h-3 w-44" />
-                                <Skeleton className="h-8 w-72 mt-3" />
+                                <Skeleton className="h-2.5 w-32" />
+                                <Skeleton className="h-9 w-72 mt-3" />
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                 {Array.from({ length: 4 }).map((_, i) => (
@@ -306,9 +347,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     }
 
     if (!user) {
-        // Session resolved to "no user" (expired/cleared). The redirect to
-        // /login fires from the effect above; render a spinner in the meantime
-        // instead of a blank white screen during that hand-off.
+        // Session resolved to "no user". The redirect to /login fires from
+        // the effect above; render a spinner during the hand-off.
         return (
             <div className="min-h-screen bg-[var(--bg-page)] flex items-center justify-center">
                 <LoadingSpinner />
@@ -319,13 +359,24 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
     const role = user.role || "viewer";
 
     /** Pixel-perfect active state — exact match for index pages,
-     *  startsWith with separator for nested. Avoids /dashboard
-     *  staying highlighted when the user is on /dashboard/upload. */
+     *  startsWith with separator for nested. */
     const isItemActive = (href: string): boolean => {
         if (pathname === href) return true;
         if (href === "/dashboard") return false;
         return pathname.startsWith(href + "/");
     };
+
+    // Running two-digit index across the role-visible nav — the sidebar
+    // mirrors the landing page's numbered module index.
+    const visibleGroups = NAV_GROUPS.map((g) => ({
+        ...g,
+        items: g.items.filter((it) => it.roles.includes(role)),
+    })).filter((g) => g.items.length > 0);
+    let navIndex = 0;
+
+    const scopeLabel = crossClientMode
+        ? "ALL CLIENTS"
+        : activeClient?.name?.toUpperCase() ?? "NO CLIENT";
 
     return (
         <div className="min-h-screen bg-[var(--bg-page)] flex">
@@ -338,8 +389,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                 >
                     <FiMenu className="w-5 h-5" />
                 </button>
-                <span className="ml-3 text-sm font-semibold text-[var(--text-primary)] tracking-tight">
-                    Finance OS
+                <span className="ml-3 font-mono text-[12.5px] tracking-[0.08em] text-[var(--text-primary)]">
+                    FINANCE<span className="text-[var(--accent)]">/</span>OS
                 </span>
                 <div className="ml-auto">
                     <ThemeToggle />
@@ -355,83 +406,26 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                 />
             )}
 
-            {/* Sidebar */}
+            {/* Sidebar — flat, hairline, indexed */}
             <aside
                 className={`
-                    w-60 fixed left-0 top-0 h-full
-                    bg-[var(--bg-surface)] border-r border-[var(--border-default)]
+                    ${SIDEBAR_W} fixed left-0 top-0 h-full
+                    bg-[var(--bg-page)] border-r border-[var(--border-default)]
                     flex flex-col z-50
                     transition-transform duration-200 ease-in-out
                     ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
                     md:translate-x-0
                 `}
             >
-                {/* Brand — Finance OS is enterprise; the tenant company's
-                 * identity sits at the top of the sidebar. Finance OS moves
-                 * to a subtle "Powered by" treatment near the user
-                 * cluster (see bottom of this file). */}
-                <div className="px-4 h-14 flex items-center justify-between border-b border-[var(--border-default)] gap-2">
-                    {crossClientMode ? (
-                        <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-8 h-8 rounded-md bg-[var(--accent-soft)] flex items-center justify-center shrink-0">
-                                <FiGlobe className="w-4 h-4 text-[var(--accent)]" />
-                            </span>
-                            <div className="min-w-0">
-                                <p className="text-[13.5px] font-semibold text-[var(--text-primary)] tracking-tight truncate">
-                                    All clients
-                                </p>
-                                <p className="text-[10.5px] text-[var(--text-subtle)] truncate">
-                                    Cross-client mode
-                                </p>
-                            </div>
-                        </div>
-                    ) : activeClient ? (
-                        <Link
-                            href={`/dashboard/compliance/clients/${activeClient.id}`}
-                            className="flex items-center gap-2 min-w-0 group"
-                            aria-label={`Open ${activeClient.name} branding`}
-                        >
-                            {activeClient.logo_url ? (
-                                <span className="w-8 h-8 rounded-md bg-white border border-[var(--border-default)] flex items-center justify-center overflow-hidden shrink-0">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
-                                        src={activeClient.logo_url}
-                                        alt=""
-                                        className="max-w-full max-h-full object-contain p-0.5"
-                                    />
-                                </span>
-                            ) : (
-                                <span className="w-8 h-8 rounded-md bg-[var(--accent)] flex items-center justify-center text-[12px] font-semibold text-[var(--accent-contrast)] shrink-0 shadow-sm">
-                                    {activeClient.name?.[0]?.toUpperCase() || "C"}
-                                </span>
-                            )}
-                            <div className="min-w-0">
-                                <p className="text-[13.5px] font-semibold text-[var(--text-primary)] tracking-tight truncate group-hover:text-[var(--accent)] transition-colors">
-                                    {activeClient.name}
-                                </p>
-                                {activeClient.industry && (
-                                    <p className="text-[10.5px] text-[var(--text-subtle)] truncate">
-                                        {activeClient.industry}
-                                    </p>
-                                )}
-                            </div>
-                        </Link>
-                    ) : (
-                        <Link
-                            href="/dashboard"
-                            className="flex items-center gap-2 min-w-0"
-                            aria-label="Finance OS home"
-                        >
-                            <span className="w-8 h-8 rounded-md bg-[var(--accent)] flex items-center justify-center shadow-sm shrink-0">
-                                <span className="font-mono text-[13px] font-semibold text-white">
-                                    F/
-                                </span>
-                            </span>
-                            <span className="text-[14px] font-semibold text-[var(--text-primary)] tracking-tight truncate">
-                                Finance OS
-                            </span>
-                        </Link>
-                    )}
+                {/* Wordmark */}
+                <div className="h-12 px-4 flex items-center justify-between border-b border-[var(--border-subtle)] shrink-0">
+                    <Link
+                        href="/dashboard"
+                        className="font-mono text-[13px] tracking-[0.08em] text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors"
+                        aria-label="Finance OS home"
+                    >
+                        FINANCE<span className="text-[var(--accent)]">/</span>OS
+                    </Link>
                     <button
                         onClick={() => setSidebarOpen(false)}
                         className="text-[var(--text-subtle)] hover:text-[var(--text-primary)] md:hidden cursor-pointer shrink-0"
@@ -441,60 +435,127 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                     </button>
                 </div>
 
+                {/* SCOPE block — the tenant the whole workbench is pointed at */}
+                <div className="px-3 pt-3 shrink-0">
+                    {crossClientMode ? (
+                        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2.5 flex items-center gap-2.5">
+                            <span className="w-7 h-7 rounded-md bg-[var(--accent-soft)] flex items-center justify-center shrink-0">
+                                <FiGlobe className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="kicker !text-[9px]">scope</p>
+                                <p className="text-[12.5px] font-medium text-[var(--text-primary)] truncate">
+                                    All clients
+                                </p>
+                            </div>
+                        </div>
+                    ) : activeClient ? (
+                        <Link
+                            href={`/dashboard/compliance/clients/${activeClient.id}`}
+                            className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2.5 flex items-center gap-2.5 hover:border-[var(--accent-edge)] transition-colors group"
+                            aria-label={`Open ${activeClient.name}`}
+                        >
+                            {activeClient.logo_url ? (
+                                <span className="w-7 h-7 rounded-md bg-white border border-[var(--border-default)] flex items-center justify-center overflow-hidden shrink-0">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={activeClient.logo_url}
+                                        alt=""
+                                        className="max-w-full max-h-full object-contain p-0.5"
+                                    />
+                                </span>
+                            ) : (
+                                <span className="w-7 h-7 rounded-md bg-[var(--accent)] flex items-center justify-center font-mono text-[11px] font-semibold text-[var(--accent-contrast)] shrink-0">
+                                    {activeClient.name?.[0]?.toUpperCase() || "C"}
+                                </span>
+                            )}
+                            <div className="min-w-0">
+                                <p className="kicker !text-[9px]">scope</p>
+                                <p className="text-[12.5px] font-medium text-[var(--text-primary)] truncate group-hover:text-[var(--accent)] transition-colors">
+                                    {activeClient.name}
+                                </p>
+                            </div>
+                        </Link>
+                    ) : (
+                        <Link
+                            href="/dashboard/compliance/clients"
+                            className="rounded-lg border border-dashed border-[var(--border-emphasis)] px-3 py-2.5 flex items-center gap-2.5 hover:border-[var(--accent-edge)] transition-colors"
+                        >
+                            <span className="w-7 h-7 rounded-md bg-[var(--bg-muted)] flex items-center justify-center font-mono text-[11px] text-[var(--text-subtle)] shrink-0">
+                                ?
+                            </span>
+                            <div className="min-w-0">
+                                <p className="kicker !text-[9px]">scope</p>
+                                <p className="text-[12.5px] text-[var(--text-muted)] truncate">
+                                    Select a client
+                                </p>
+                            </div>
+                        </Link>
+                    )}
+                </div>
+
                 {/* Nav (scrollable when long) */}
                 <nav className="flex-1 px-3 py-4 overflow-y-auto">
-                    {NAV_GROUPS.map((group, gi) => {
-                        const groupItems = group.items.filter((it) =>
-                            it.roles.includes(role)
-                        );
-                        if (groupItems.length === 0) return null;
-
-                        return (
-                            <div key={group.label} className={gi === 0 ? "" : "mt-5"}>
-                                <h2 className="microtype px-3 mb-1.5">{group.label}</h2>
-                                <ul className="space-y-0.5">
-                                    {groupItems.map((item) => {
-                                        const isActive = isItemActive(item.href);
-                                        const Icon = item.icon;
-                                        return (
-                                            <li key={item.href}>
-                                                <Link
-                                                    href={item.href}
-                                                    onMouseEnter={prefetchByHref[item.href]}
-                                                    onFocus={prefetchByHref[item.href]}
-                                                    className={`
-                                                        relative flex items-center gap-2.5 px-3 py-2 rounded-md
-                                                        text-[13.5px] cursor-pointer
-                                                        transition-colors duration-150
-                                                        ${
-                                                            isActive
-                                                                ? "bg-[var(--accent-soft)] text-[var(--accent)] font-medium"
-                                                                : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
-                                                        }
-                                                    `}
-                                                >
-                                                    {isActive && (
-                                                        <span
-                                                            className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r bg-[var(--accent)]"
-                                                            aria-hidden
-                                                        />
-                                                    )}
-                                                    <Icon className="w-4 h-4 shrink-0" />
-                                                    <span className="truncate">{item.label}</span>
-                                                </Link>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
+                    {visibleGroups.map((group, gi) => (
+                        <div key={group.label} className={gi === 0 ? "" : "mt-6"}>
+                            <div className="flex items-center gap-2 px-2 mb-1.5">
+                                <h2 className="kicker !text-[9.5px] shrink-0">
+                                    {group.label}
+                                </h2>
+                                <span className="h-px flex-1 bg-[var(--border-subtle)]" aria-hidden />
                             </div>
-                        );
-                    })}
+                            <ul>
+                                {group.items.map((item) => {
+                                    navIndex += 1;
+                                    const idx = String(navIndex).padStart(2, "0");
+                                    const isActive = isItemActive(item.href);
+                                    const Icon = item.icon;
+                                    return (
+                                        <li key={item.href}>
+                                            <Link
+                                                href={item.href}
+                                                onMouseEnter={prefetchByHref[item.href]}
+                                                onFocus={prefetchByHref[item.href]}
+                                                className={`
+                                                    relative flex items-center gap-2.5 pl-3 pr-2 py-[7px] rounded-[4px]
+                                                    text-[13px] cursor-pointer
+                                                    transition-colors duration-150
+                                                    ${
+                                                        isActive
+                                                            ? "text-[var(--accent)] bg-[var(--accent-soft)]"
+                                                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                                                    }
+                                                `}
+                                            >
+                                                {isActive && (
+                                                    <span
+                                                        className="absolute left-0 top-[6px] bottom-[6px] w-[2px] rounded-r bg-[var(--accent)]"
+                                                        aria-hidden
+                                                    />
+                                                )}
+                                                <Icon className="w-[15px] h-[15px] shrink-0" />
+                                                <span className="truncate flex-1">{item.label}</span>
+                                                <span
+                                                    className={`font-mono text-[9px] tracking-[0.1em] ${
+                                                        isActive
+                                                            ? "text-[var(--accent)]/70"
+                                                            : "text-[var(--text-disabled)]"
+                                                    }`}
+                                                    aria-hidden
+                                                >
+                                                    {idx}
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
+                    ))}
                 </nav>
 
-                {/* User cluster — click to open the account popover with
-                 * Profile (Account, Email, AI) and Admin (when role
-                 * permits). Sign out lives in the popover too. */}
-                <div className="border-t border-[var(--border-default)] p-3">
+                {/* User cluster — popover with Profile / Admin / Sign out */}
+                <div className="border-t border-[var(--border-subtle)] p-3 shrink-0">
                     <UserMenu
                         user={user}
                         onSignOut={async () => {
@@ -502,49 +563,56 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                             router.push("/login");
                         }}
                     />
-                    <Link
-                        href="/dashboard"
-                        className="
-                            mt-2 flex items-center gap-1.5 px-3 py-1.5
-                            text-[10.5px] text-[var(--text-subtle)]
-                            hover:text-[var(--text-muted)]
-                            transition-colors duration-150 cursor-pointer
-                            border-t border-[var(--border-subtle)] pt-2
-                        "
-                        aria-label="Finance OS home"
-                    >
-                        <span className="w-3.5 h-3.5 rounded-sm bg-[var(--accent-soft)] flex items-center justify-center shrink-0">
-                            <span className="font-mono text-[8px] font-semibold text-[var(--accent)]">
-                                F/
-                            </span>
-                        </span>
-                        <span>Powered by Finance OS</span>
-                    </Link>
                 </div>
             </aside>
 
-            <main className="flex-1 min-w-0 md:ml-60 ml-0 mt-14 md:mt-0">
-                {/* Desktop topbar — global search trigger + theme toggle */}
-                <div className="hidden md:flex sticky top-0 z-30 h-14 px-6 lg:px-10 items-center justify-end gap-3 border-b border-[var(--border-default)] bg-[var(--bg-page)]/85 backdrop-blur">
-                    <button
-                        onClick={() => window.dispatchEvent(new Event("command-palette:open"))}
-                        className="flex items-center gap-2 h-8 pl-3 pr-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[12.5px] text-[var(--text-subtle)] hover:border-[var(--accent-edge)] hover:text-[var(--text-muted)] transition-colors cursor-pointer w-64 justify-between"
-                        aria-label="Open command palette"
-                    >
-                        <span className="flex items-center gap-2 min-w-0">
-                            <FiSearch className="w-3.5 h-3.5 shrink-0" />
-                            <span className="truncate">Search or ask anything…</span>
-                        </span>
-                        <kbd className="h-5 px-1.5 rounded border border-[var(--border-default)] bg-[var(--bg-muted)] text-[10px] font-mono">
-                            ⌘K
-                        </kbd>
-                    </button>
-                    <ThemeToggle />
+            <main className={`flex-1 min-w-0 ${MAIN_ML} ml-0 mt-14 md:mt-0`}>
+                {/* Desktop topbar — breadcrumbs + global search + theme */}
+                <div className="hidden md:flex sticky top-0 z-30 h-12 px-6 lg:px-10 items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/85 backdrop-blur">
+                    <Breadcrumbs pathname={pathname} />
+                    <div className="flex items-center gap-3 shrink-0 ml-auto">
+                        <button
+                            onClick={() => window.dispatchEvent(new Event("command-palette:open"))}
+                            className="flex items-center gap-2 h-8 pl-3 pr-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] text-[12px] text-[var(--text-subtle)] hover:border-[var(--accent-edge)] hover:text-[var(--text-muted)] transition-colors cursor-pointer w-64 justify-between"
+                            aria-label="Open command palette"
+                        >
+                            <span className="flex items-center gap-2 min-w-0">
+                                <FiSearch className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">Search or ask anything…</span>
+                            </span>
+                            <kbd className="h-5 px-1.5 rounded border border-[var(--border-default)] bg-[var(--bg-muted)] text-[10px] font-mono">
+                                ⌘K
+                            </kbd>
+                        </button>
+                        <ThemeToggle />
+                    </div>
                 </div>
-                <div className="p-6 md:p-10">
+                <div className="p-6 md:p-10 md:pb-16">
                     <div className="max-w-7xl mx-auto">{children}</div>
                 </div>
             </main>
+
+            {/* Statusline — pinned bottom rail (desktop) */}
+            <div
+                className={`hidden md:flex statusline fixed bottom-0 ${MAIN_ML} left-0 right-0 h-7 px-6 lg:px-10 items-center justify-between gap-4 border-t border-[var(--border-subtle)] bg-[var(--bg-page)]/90 backdrop-blur z-30`}
+                role="contentinfo"
+            >
+                <div className="flex items-center gap-4 min-w-0">
+                    <span className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[var(--success)]">●</span>
+                        operational
+                    </span>
+                    <span className="truncate">
+                        scope: <span className="text-[var(--text-muted)]">{scopeLabel}</span>
+                    </span>
+                </div>
+                <div className="flex items-center gap-4 shrink-0">
+                    <StatusClock />
+                    <span>
+                        finance<span className="text-[var(--accent)]">/</span>os v2
+                    </span>
+                </div>
+            </div>
 
             {/* Global AI surfaces — persist across every dashboard route. */}
             <CommandPalette />

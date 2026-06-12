@@ -18,6 +18,7 @@ import {
 
 import { adminApi } from "@/lib/api";
 import { LoadingSpinner } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -66,12 +67,12 @@ function StatCard({
     hint?: string;
 }) {
     return (
-        <div className="surface-card p-5 min-w-0">
+        <div className="ledger-panel p-5 min-w-0">
             <div className="flex items-center gap-3 mb-2 min-w-0">
                 <Icon className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
                 <p className="microtype text-[var(--text-muted)] truncate">{label}</p>
             </div>
-            <p className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+            <p className="stat-figure">
                 {value}
             </p>
             {hint && (
@@ -176,15 +177,12 @@ export default function AdminOverviewPage() {
 
     return (
         <div className="space-y-8">
-            <header>
-                <p className="microtype mb-2">Admin</p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
-                    Overview
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)] mt-1.5">
-                    Operational health for this tenant.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Admin"
+                title="Overview"
+                subtitle="Operational health for this tenant."
+                className="mb-0"
+            />
 
             {statsLoading && !stats ? (
                 <div className="flex items-center justify-center h-32">
@@ -275,7 +273,7 @@ export default function AdminOverviewPage() {
                         <FiArrowRight className="w-3 h-3" />
                     </Link>
                 </div>
-                <div className="surface-card overflow-hidden">
+                <div className="ledger-panel overflow-hidden">
                     {recentAuditQuery.isLoading ? (
                         <div className="flex items-center justify-center py-8">
                             <LoadingSpinner />
@@ -309,7 +307,7 @@ export default function AdminOverviewPage() {
                                                     </span>
                                                 )}
                                             </p>
-                                            <span className="text-[11px] text-[var(--text-subtle)] tabular-nums">
+                                            <span className="text-[11px] text-[var(--text-subtle)] font-mono tabular-nums">
                                                 {formatTimestamp(item.created_at)}
                                             </span>
                                         </div>

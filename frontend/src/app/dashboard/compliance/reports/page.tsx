@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { FiBarChart2, FiPlay, FiClock, FiPieChart, FiDownload } from "react-icons/fi";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useCurrentClient } from "@/stores/currentClientStore";
 import { complianceApi } from "@/lib/api/compliance";
 import { AUTHORITY_CONFIG } from "@/components/compliance/AuthorityBadge";
@@ -41,7 +42,7 @@ function todayStamp(): string {
 }
 
 const downloadButtonClass =
-    "inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-emphasis)] hover:bg-[var(--bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-edge)]";
+    "inline-flex items-center gap-1.5 h-7 px-2.5 rounded text-[11px] font-medium bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-emphasis)] hover:bg-[var(--bg-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-edge)]";
 
 /**
  * Reports — UI-SPEC §reports + CLIENT-07.
@@ -110,23 +111,14 @@ export default function ReportsPage() {
 
     return (
         <div className="px-6 py-8 max-w-5xl mx-auto">
-            <header className="mb-6 flex items-start gap-3">
-                <FiBarChart2
-                    className="w-5 h-5 text-[var(--accent)] mt-0.5 shrink-0"
-                    aria-hidden="true"
-                />
-                <div>
-                    <h1 className="text-lg font-semibold text-[var(--text-primary)] mb-0.5">
-                        Reports
-                    </h1>
-                    <p className="text-[13px] text-[var(--text-muted)]">
-                        Generate a monthly compliance health summary on demand.
-                    </p>
-                </div>
-            </header>
+            <PageHeader
+                kicker="Compliance / Reports"
+                title="Reports"
+                subtitle="Generate a monthly compliance health summary on demand."
+            />
 
             {activeClientId === null ? (
-                <div className="surface-card p-12 text-center">
+                <div className="ledger-panel p-12 text-center">
                     <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-1">
                         No client selected
                     </h2>
@@ -141,12 +133,12 @@ export default function ReportsPage() {
                             e.preventDefault();
                             generate.mutate();
                         }}
-                        className="surface-card p-4 mb-6 flex items-end gap-3 flex-wrap"
+                        className="ledger-panel p-4 mb-6 flex items-end gap-3 flex-wrap"
                     >
                         <div className="flex-1 min-w-[180px]">
                             <label
                                 htmlFor="report-month"
-                                className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5"
+                                className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)] mb-1.5"
                             >
                                 Month
                             </label>
@@ -156,13 +148,13 @@ export default function ReportsPage() {
                                 value={month}
                                 onChange={(e) => setMonth(e.target.value)}
                                 required
-                                className="w-full bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded px-2.5 py-1.5 text-[13px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)]"
+                                className="w-full h-8 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded px-2.5 text-[12.5px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)]"
                             />
                         </div>
                         <button
                             type="submit"
                             disabled={generate.isPending}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-[12px] font-medium hover:bg-[var(--accent-strong)] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded bg-[var(--accent)] text-[var(--accent-contrast)] text-[12.5px] font-medium hover:opacity-90 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
                         >
                             <FiPlay className="w-3.5 h-3.5" />
                             {generate.isPending ? "Generating…" : "Generate"}
@@ -171,7 +163,7 @@ export default function ReportsPage() {
                             type="button"
                             onClick={() => downloadHealthSummary.mutate()}
                             disabled={downloadHealthSummary.isPending}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] text-[12px] font-medium hover:border-[var(--border-emphasis)] hover:bg-[var(--bg-hover)] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-[12.5px] font-medium hover:border-[var(--border-emphasis)] hover:bg-[var(--bg-hover)] disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]"
                             title="Download monthly summary as CSV"
                         >
                             <FiDownload className="w-3.5 h-3.5" />
@@ -180,26 +172,26 @@ export default function ReportsPage() {
                     </form>
 
                     {summary && (
-                        <div className="surface-card p-6">
+                        <div className="ledger-panel p-6">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
                                 {Object.entries(summary.metrics).map(
                                     ([k, v]) => (
                                         <div
                                             key={k}
-                                            className="bg-[var(--bg-muted)] border border-[var(--border-default)] rounded p-4"
+                                            className="bg-[var(--bg-muted)] border border-[var(--border-subtle)] rounded p-4"
                                         >
-                                            <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                                            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)] mb-1">
                                                 {k.replace(/_/g, " ")}
                                             </div>
-                                            <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+                                            <div className="stat-figure text-2xl font-semibold text-[var(--text-primary)]">
                                                 {v}
                                             </div>
                                         </div>
                                     )
                                 )}
                             </div>
-                            <details className="border-t border-[var(--border-default)] pt-4">
-                                <summary className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] cursor-pointer hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)] rounded">
+                            <details className="border-t border-[var(--border-subtle)] pt-4">
+                                <summary className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)] cursor-pointer hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)] rounded">
                                     Raw HTML (debug)
                                 </summary>
                                 <pre className="mt-2 text-xs text-[var(--text-muted)] font-mono whitespace-pre-wrap bg-[var(--bg-muted)] border border-[var(--border-default)] rounded p-3 overflow-x-auto">
@@ -243,7 +235,7 @@ function PenaltyByAuthorityCard() {
     };
 
     return (
-        <div className="surface-card p-5">
+        <div className="ledger-panel p-5">
             <div className="flex items-center justify-between mb-3 gap-2">
                 <div className="flex items-center gap-2">
                     <FiPieChart className="w-4 h-4 text-[#ec4899]" />
@@ -322,7 +314,7 @@ function NoticeVolumeCard() {
     };
 
     return (
-        <div className="surface-card p-5">
+        <div className="ledger-panel p-5">
             <div className="flex items-center justify-between mb-3 gap-2">
                 <div className="flex items-center gap-2">
                     <FiBarChart2 className="w-4 h-4 text-[var(--accent)]" />
@@ -400,7 +392,7 @@ function ResponseTimeCard() {
     };
 
     return (
-        <div className="surface-card p-5">
+        <div className="ledger-panel p-5">
             <div className="flex items-center justify-between mb-3 gap-2">
                 <div className="flex items-center gap-2">
                     <FiClock className="w-4 h-4 text-[var(--success)]" />
@@ -433,11 +425,11 @@ function ResponseTimeCard() {
                         { label: "p95", value: stats.p95 },
                         { label: "mean", value: stats.mean },
                     ].map((m) => (
-                        <div key={m.label} className="bg-[var(--bg-muted)] border border-[var(--border-default)] rounded p-3">
-                            <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                        <div key={m.label} className="bg-[var(--bg-muted)] border border-[var(--border-subtle)] rounded p-3">
+                            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)] mb-1">
                                 {m.label}
                             </div>
-                            <div className="text-lg font-semibold text-[var(--text-primary)] tabular-nums">
+                            <div className="stat-figure text-lg font-semibold text-[var(--text-primary)]">
                                 {m.value.toFixed(1)}
                                 <span className="text-[11px] text-[var(--text-muted)] ml-1">days</span>
                             </div>

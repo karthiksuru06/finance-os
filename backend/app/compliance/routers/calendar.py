@@ -5,13 +5,14 @@ Endpoints under /api/compliance/calendar (mounted in main.py):
   GET  /entries           NOTICE_VIEW  filter+paginate calendar entries
   POST /adjust-deadline   NOTICE_VIEW  pure adjust_deadline preview
   GET  /compliance-score  REPORT_VIEW  rolling 90-day compliance score
+  GET  /feed.ics          NOTICE_VIEW  iCalendar feed of live deadlines
 """
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -169,4 +170,126 @@ def compliance_score(
         notices_on_time=on_time,
         notices_overdue=overdue,
         as_of=now,
+    )
+
+
+# ── iCalendar feed ─────────────────────────────────────────────────
+
+
+def _ics_escape(value: str) -> str:
+    """RFC 5545 §3.3.11 TEXT escaping."""
+    return (
+        value.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\n", "\\n")
+    )
+
+
+def _ics_fold(line: str) -> str:
+    """RFC 5545 §3.1 — fold content lines longer than 75 octets."""
+    encoded = line.encode("utf-8")
+    if len(encoded) <= 74:
+        return line
+    parts: list[str] = []
+    while encoded:
+        chunk = encoded[:74]
+        # never split inside a multibyte sequence
+        while True:
+            try:
+                parts.append(chunk.decode("utf-8"))
+                break
+            except UnicodeDecodeError:
+                chunk = chunk[:-1]
+        encoded = encoded[len(chunk):]
+    return "\r\n ".join(parts)
+
+
+def _ics_event(uid: str, day: date, summary: str, description: str, stamp: str) -> list[str]:
+    return [
+        "BEGIN:VEVENT",
+        f"UID:{uid}",
+        f"DTSTAMP:{stamp}",
+        f"DTSTART;VALUE=DATE:{day.strftime('%Y%m%d')}",
+        f"DTEND;VALUE=DATE:{(day + timedelta(days=1)).strftime('%Y%m%d')}",
+        f"SUMMARY:{_ics_escape(summary)}",
+        f"DESCRIPTION:{_ics_escape(description)}",
+        "TRANSP:TRANSPARENT",
+        "END:VEVENT",
+    ]
+
+
+_FEED_CLOSED_STATUSES = ("resolved", "dismissed")
+
+
+@router.get(
+    "/feed.ics",
+    summary="iCalendar feed of live compliance deadlines for the active scope",
+)
+def calendar_feed(
+    days_back: int = Query(30, ge=0, le=365),
+    membership: ClientMembership = Depends(
+        require_compliance_permission(CompliancePermission.NOTICE_VIEW)
+    ),
+    db: Session = Depends(get_db),
+):
+    """Export every live deadline (response, hearing, appeal) as an .ics
+    file so the team can overlay Finance OS onto Google/Outlook calendars.
+
+    Dates older than ``days_back`` are dropped; closed notices are
+    excluded entirely. Scoped to the active client unless the caller is
+    in cross-client mode.
+    """
+    cutoff = datetime.now(timezone.utc).date() - timedelta(days=days_back)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+    q = db.query(ComplianceNotice).filter(
+        ComplianceNotice.status.notin_(_FEED_CLOSED_STATUSES)
+    )
+    if not is_cross_client_mode():
+        q = q.filter(ComplianceNotice.client_id == membership.client_id)
+    notices = q.all()
+
+    lines: list[str] = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Finance OS//Compliance Calendar//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Finance OS — Compliance deadlines",
+    ]
+
+    kinds = (
+        ("response_deadline", "Response due"),
+        ("hearing_date", "Hearing"),
+        ("appeal_deadline", "Appeal deadline"),
+    )
+    for n in notices:
+        liability = f" · liability ₹{n.total_liability:,.0f}" if n.total_liability else ""
+        desc = (
+            f"Notice {n.notice_number} ({n.authority}) — status {n.status}"
+            f"{liability}. Risk tier: {n.risk_tier or 'unscored'}."
+        )
+        for attr, label in kinds:
+            day = getattr(n, attr)
+            if day is None or day < cutoff:
+                continue
+            lines.extend(
+                _ics_event(
+                    uid=f"fos-notice-{n.id}-{attr}@financeos",
+                    day=day,
+                    summary=f"[{n.authority}] {label}: {n.notice_number}",
+                    description=desc,
+                    stamp=stamp,
+                )
+            )
+
+    lines.append("END:VCALENDAR")
+    body = "\r\n".join(_ics_fold(l) for l in lines) + "\r\n"
+    return Response(
+        content=body,
+        media_type="text/calendar; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="financeos-deadlines.ics"'
+        },
     )

@@ -34,7 +34,7 @@ def test_redis_ssl_verify_disabled_warns():
 
 def test_debug_true_in_prod_like_env_warns():
     warnings = run_startup_checks(
-        _settings(DEBUG=True, FRONTEND_URL="https://app.taxsync.example.com")
+        _settings(DEBUG=True, FRONTEND_URL="https://app.financeos.example.com")
     )
     assert len(warnings) == 1
     assert "DEBUG" in warnings[0]
@@ -50,7 +50,7 @@ def test_multiple_issues_all_reported():
             FERNET_KEY="",
             REDIS_SSL_VERIFY=False,
             DEBUG=True,
-            FRONTEND_URL="https://app.taxsync.example.com",
+            FRONTEND_URL="https://app.financeos.example.com",
         )
     )
     assert len(warnings) == 3

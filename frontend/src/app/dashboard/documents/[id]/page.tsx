@@ -5,8 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { documentsApi, sharingApi, extractErrorMessage } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import toast from "react-hot-toast";
-import { ConfidenceBadge, StatusBadge, Skeleton } from "@/components";
-import { FiArrowLeft, FiFile, FiCalendar, FiTag, FiHash, FiCopy, FiCheck, FiEdit3, FiX, FiSave, FiShare2, FiTrash2, FiEye, FiClock, FiRotateCcw } from "react-icons/fi";
+import { StatusBadge, Skeleton } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { FiArrowLeft, FiCopy, FiCheck, FiEdit3, FiX, FiSave, FiShare2, FiTrash2, FiEye, FiClock, FiRotateCcw } from "react-icons/fi";
 import Link from "next/link";
 
 interface AIField {
@@ -73,48 +74,6 @@ function MetadataItem({ label, value }: { label: string; value: string }) {
         <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-wider mb-1 font-semibold" style={{ color: "var(--text-muted)" }}>{label}</p>
             <p className="text-sm break-words" style={{ color: "var(--text-primary)" }}>{value}</p>
-        </div>
-    );
-}
-
-/**
- * Hero stat tile for the top metadata row.
- * Tinted left edge by metric type via the .stat-stripe-left utility from globals.css.
- */
-function StatTile({
-    label,
-    value,
-    icon,
-    tint,
-    children,
-}: {
-    label: string;
-    value?: string;
-    icon: React.ReactNode;
-    tint: string;
-    children?: React.ReactNode;
-}) {
-    return (
-        <div
-            className="surface-card stat-stripe-left p-4 flex items-start gap-3 min-h-[80px]"
-            style={{ color: tint }}
-        >
-            <div
-                className="w-8 h-8 rounded-md flex items-center justify-center shrink-0 mt-0.5"
-                style={{ background: `color-mix(in srgb, ${tint} 10%, transparent)`, color: tint }}
-            >
-                {icon}
-            </div>
-            <div className="min-w-0 flex-1">
-                <p className="text-[11px] uppercase tracking-wider mb-1 font-semibold" style={{ color: "var(--text-muted)" }}>
-                    {label}
-                </p>
-                {children ?? (
-                    <p className="text-base font-medium truncate" style={{ color: "var(--text-primary)" }}>
-                        {value}
-                    </p>
-                )}
-            </div>
         </div>
     );
 }
@@ -448,12 +407,12 @@ export default function DocumentDetailPage() {
         ? `${(doc.file_size / (1024 * 1024)).toFixed(1)} MB`
         : `${(doc.file_size / 1024).toFixed(1)} KB`;
 
-    // Confidence band → tint color for the StatTile stripe
-    const confidenceTint = doc.confidence_score >= 0.8
-        ? "var(--success)"
+    // Confidence band → stat tone in the header strip
+    const confidenceTone: "success" | "warning" | "danger" = doc.confidence_score >= 0.8
+        ? "success"
         : doc.confidence_score >= 0.5
-            ? "var(--warning)"
-            : "var(--danger)";
+            ? "warning"
+            : "danger";
 
     return (
         <div className="max-w-4xl">
@@ -466,81 +425,42 @@ export default function DocumentDetailPage() {
                 Back
             </button>
 
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
-                <div className="flex items-center gap-4 min-w-0">
-                    <div
-                        className="w-12 h-12 rounded-lg flex items-center justify-center shrink-0 border"
-                        style={{
-                            background: "var(--bg-muted)",
-                            borderColor: "var(--border-default)",
-                        }}
-                    >
-                        <FiFile className="w-5 h-5" style={{ color: "var(--text-secondary)" }} />
-                    </div>
-                    <div className="min-w-0">
-                        <h1 className="text-lg font-semibold truncate" style={{ color: "var(--text-primary)" }}>{doc.original_filename}</h1>
-                        <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>{fileSize} &middot; {doc.file_type.toUpperCase()}</p>
-                    </div>
-                </div>
-                <div className="flex items-center gap-3 flex-wrap shrink-0">
-                    <Link
-                        href={`/dashboard/documents/${doc.id}/preview`}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border transition-colors bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-default)] hover:text-[var(--text-primary)] hover:border-[var(--border-emphasis)]"
-                    >
-                        <FiEye className="w-3.5 h-3.5" /> Preview
-                    </Link>
-                    {canShare && (
-                        <button
-                            onClick={() => setShowShareModal(true)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border transition-colors cursor-pointer bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-default)] hover:text-[var(--text-primary)] hover:border-[var(--border-emphasis)]"
+            <PageHeader
+                kicker="Workspace / Document"
+                title={<span className="break-words">{doc.original_filename}</span>}
+                subtitle={<span className="font-mono tabular-nums text-[12px]">{fileSize} &middot; {doc.file_type.toUpperCase()}</span>}
+                actions={
+                    <>
+                        <Link
+                            href={`/dashboard/documents/${doc.id}/preview`}
+                            className="flex items-center gap-1.5 h-9 px-3.5 text-[13px] font-medium rounded-md border transition-colors bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-emphasis)]"
                         >
-                            <FiShare2 className="w-3.5 h-3.5" />
-                            Share
-                        </button>
-                    )}
-                    <StatusBadge status={doc.status} />
-                </div>
-            </div>
-
-            {/* Hero metadata tile row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-                <StatTile
-                    label="Category"
-                    value={doc.category || "Unknown"}
-                    icon={<FiTag className="w-4 h-4" />}
-                    tint="var(--accent)"
-                />
-                <StatTile
-                    label="Confidence"
-                    icon={<FiHash className="w-4 h-4" />}
-                    tint={confidenceTint}
-                >
-                    <ConfidenceBadge score={doc.confidence_score ?? 0} variant="display" />
-                </StatTile>
-                <StatTile
-                    label="Uploaded"
-                    value={new Date(doc.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                    icon={<FiCalendar className="w-4 h-4" />}
-                    tint="var(--info)"
-                />
-                <StatTile
-                    label="File ID"
-                    value={`#${doc.id}`}
-                    icon={<FiFile className="w-4 h-4" />}
-                    tint="var(--text-muted)"
-                />
-            </div>
+                            <FiEye className="w-3.5 h-3.5" /> Preview
+                        </Link>
+                        {canShare && (
+                            <button
+                                onClick={() => setShowShareModal(true)}
+                                className="flex items-center gap-1.5 h-9 px-3.5 text-[13px] font-medium rounded-md border transition-colors cursor-pointer bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-emphasis)]"
+                            >
+                                <FiShare2 className="w-3.5 h-3.5" />
+                                Share
+                            </button>
+                        )}
+                        <StatusBadge status={doc.status} />
+                    </>
+                }
+                stats={[
+                    { label: "category", value: doc.category || "Unknown", tone: "accent" },
+                    { label: "confidence", value: `${Math.round((doc.confidence_score ?? 0) * 100)}%`, tone: confidenceTone },
+                    { label: "uploaded", value: new Date(doc.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) },
+                    { label: "file id", value: `#${doc.id}` },
+                ]}
+            />
 
             {/* Version history */}
             {doc.total_versions > 1 && (
                 <div
-                    className="p-5 rounded-lg border mb-6"
-                    style={{
-                        background: "var(--bg-elevated)",
-                        borderColor: "var(--border-default)",
-                        boxShadow: "var(--shadow-sm)",
-                    }}
+                    className="ledger-panel p-5 mb-6"
                 >
                     <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">
@@ -604,7 +524,7 @@ export default function DocumentDetailPage() {
                                                                 current
                                                             </span>
                                                         )}
-                                                        <span className="text-xs" style={{ color: "var(--text-muted)" }}>
+                                                        <span className="font-mono tabular-nums text-[11px]" style={{ color: "var(--text-muted)" }}>
                                                             {vSize} &middot; {v.file_type.toUpperCase()}
                                                         </span>
                                                     </div>
@@ -613,7 +533,7 @@ export default function DocumentDetailPage() {
                                                             {v.change_reason}
                                                         </p>
                                                     )}
-                                                    <p className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                                                    <p className="font-mono tabular-nums text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>
                                                         {new Date(v.created_at).toLocaleDateString("en-IN", {
                                                             day: "numeric", month: "short", year: "numeric",
                                                             hour: "2-digit", minute: "2-digit",
@@ -646,12 +566,7 @@ export default function DocumentDetailPage() {
             {/* Extracted metadata */}
             {doc.extracted_metadata && Object.keys(doc.extracted_metadata).length > 0 && (
                 <div
-                    className="p-5 rounded-lg border mb-6"
-                    style={{
-                        background: "var(--bg-elevated)",
-                        borderColor: "var(--border-default)",
-                        boxShadow: "var(--shadow-sm)",
-                    }}
+                    className="ledger-panel p-5 mb-6"
                 >
                     <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--text-primary)" }}>Extracted Metadata</h2>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -665,12 +580,7 @@ export default function DocumentDetailPage() {
             {/* AI Summary */}
             {doc.ai_summary && (
                 <div
-                    className="p-5 rounded-lg border mb-6"
-                    style={{
-                        background: "var(--bg-elevated)",
-                        borderColor: "var(--border-default)",
-                        boxShadow: "var(--shadow-sm)",
-                    }}
+                    className="ledger-panel p-5 mb-6"
                 >
                     <div className="flex items-center justify-between mb-3">
                         <h2 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>AI Summary</h2>
@@ -694,12 +604,7 @@ export default function DocumentDetailPage() {
             {/* AI Extracted Fields */}
             {doc.ai_extracted_fields && Object.keys(doc.ai_extracted_fields).length > 0 && (
                 <div
-                    className="p-5 rounded-lg border mb-6"
-                    style={{
-                        background: "var(--bg-elevated)",
-                        borderColor: "var(--border-default)",
-                        boxShadow: "var(--shadow-sm)",
-                    }}
+                    className="ledger-panel p-5 mb-6"
                 >
                     <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--text-primary)" }}>AI Extracted Fields</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -761,12 +666,8 @@ export default function DocumentDetailPage() {
             {/* Saved highlights summary */}
             {highlights.length > 0 && !highlightMode && (
                 <div
-                    className="p-5 rounded-lg border mb-6"
-                    style={{
-                        background: "var(--bg-elevated)",
-                        borderColor: "color-mix(in srgb, var(--warning) 25%, transparent)",
-                        boxShadow: "var(--shadow-sm)",
-                    }}
+                    className="ledger-panel p-5 mb-6"
+                    style={{ borderColor: "color-mix(in srgb, var(--warning) 25%, transparent)" }}
                 >
                     <div className="flex items-center justify-between mb-3">
                         <h2 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>Highlighted Text ({highlights.length} selections)</h2>
@@ -798,14 +699,12 @@ export default function DocumentDetailPage() {
 
             {/* Extracted text with highlighting */}
             <div
-                className="rounded-lg border mb-6"
-                style={{
-                    background: "var(--bg-elevated)",
-                    borderColor: highlightMode
-                        ? "color-mix(in srgb, var(--warning) 40%, transparent)"
-                        : "var(--border-default)",
-                    boxShadow: "var(--shadow-sm)",
-                }}
+                className="ledger-panel mb-6"
+                style={
+                    highlightMode
+                        ? { borderColor: "color-mix(in srgb, var(--warning) 40%, transparent)" }
+                        : undefined
+                }
             >
                 <div
                     className="flex items-center justify-between px-5 py-3 border-b"

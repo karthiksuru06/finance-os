@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { FiShield, FiInfo } from "react-icons/fi";
+import { FiInfo } from "react-icons/fi";
 import { complianceApi } from "@/lib/api/compliance";
 import type { AuditLogEntry } from "@/types/compliance";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /**
  * Audit log viewer — UI-SPEC §8 + AUDIT-01.
@@ -69,25 +70,16 @@ export default function AuditPage() {
     const entries: AuditLogEntry[] = auditQ.data ?? [];
 
     const fieldClass =
-        "w-full bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded px-2.5 py-1.5 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)]";
+        "w-full bg-[var(--bg-surface)] border border-[var(--border-default)] rounded px-2.5 h-9 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)]";
 
     return (
         <div className="px-6 py-8 max-w-5xl mx-auto">
-            <header className="mb-6 flex items-start gap-3">
-                <FiShield
-                    className="w-5 h-5 text-[var(--accent)] mt-0.5 shrink-0"
-                    aria-hidden="true"
-                />
-                <div>
-                    <h1 className="text-lg font-semibold text-[var(--text-primary)] mb-0.5">
-                        Audit log
-                    </h1>
-                    <p className="text-[13px] text-[var(--text-muted)]">
-                        System-of-record for compliance actions. Immutable at
-                        the database level.
-                    </p>
-                </div>
-            </header>
+            <PageHeader
+                kicker="Compliance / Audit"
+                title="Audit log"
+                subtitle="System-of-record for compliance actions. Immutable at the database level."
+                className="mb-6"
+            />
 
             <div
                 className="rounded-md p-4 mb-6 bg-[var(--accent-soft)] border border-[var(--accent-edge)] flex items-start gap-3"
@@ -103,15 +95,13 @@ export default function AuditPage() {
                 </p>
             </div>
 
-            <div className="surface-card p-4 mb-4">
-                <h2 className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-3">
-                    Filters
-                </h2>
+            <div className="ledger-panel p-4 mb-4">
+                <h2 className="kicker mb-3">Filters</h2>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <div>
                         <label
                             htmlFor="audit-date-from"
-                            className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5"
+                            className="kicker block mb-1.5"
                         >
                             From date
                         </label>
@@ -126,7 +116,7 @@ export default function AuditPage() {
                     <div>
                         <label
                             htmlFor="audit-date-to"
-                            className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5"
+                            className="kicker block mb-1.5"
                         >
                             To date
                         </label>
@@ -141,7 +131,7 @@ export default function AuditPage() {
                     <div>
                         <label
                             htmlFor="audit-actor"
-                            className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5"
+                            className="kicker block mb-1.5"
                         >
                             Actor (user id)
                         </label>
@@ -158,7 +148,7 @@ export default function AuditPage() {
                     <div>
                         <label
                             htmlFor="audit-action"
-                            className="block text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1.5"
+                            className="kicker block mb-1.5"
                         >
                             Action
                         </label>
@@ -178,13 +168,13 @@ export default function AuditPage() {
                 </div>
             </div>
 
-            <div className="surface-card overflow-hidden">
+            <div className="ledger-panel overflow-hidden">
                 {auditQ.isLoading ? (
                     <ul role="status" aria-live="polite">
                         {[0, 1, 2, 3].map((i) => (
                             <li
                                 key={i}
-                                className="px-4 py-4 border-b border-[var(--border-default)] last:border-0"
+                                className="px-4 py-4 border-b border-[var(--border-subtle)] last:border-0"
                             >
                                 <div className="h-3 w-2/3 bg-[var(--bg-hover)] rounded animate-pulse mb-2" />
                                 <div className="h-3 w-1/3 bg-[var(--bg-hover)] rounded animate-pulse" />
@@ -254,10 +244,10 @@ export default function AuditPage() {
                             return (
                                 <li
                                     key={e.id}
-                                    className="px-4 py-4 border-b border-[var(--border-default)] last:border-0"
+                                    className="px-4 py-4 border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)] transition-colors"
                                 >
                                     <div className="flex items-baseline gap-2 flex-wrap">
-                                        <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                                        <span className="text-[13px] font-mono font-semibold text-[var(--text-primary)]">
                                             {e.action}
                                         </span>
                                         {e.resource_type && (
@@ -268,7 +258,7 @@ export default function AuditPage() {
                                                     : ""}
                                             </span>
                                         )}
-                                        <span className="ml-auto text-[11px] text-[var(--text-subtle)] tabular-nums" title={ts.abs}>
+                                        <span className="ml-auto text-[11px] text-[var(--text-subtle)] font-mono tabular-nums" title={ts.abs}>
                                             {ts.abs}
                                         </span>
                                     </div>
@@ -287,7 +277,7 @@ export default function AuditPage() {
                                     </div>
                                     {e.details && (
                                         <details className="mt-2">
-                                            <summary className="text-[11px] uppercase tracking-wider text-[var(--text-subtle)] cursor-pointer hover:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)] rounded">
+                                            <summary className="kicker cursor-pointer hover:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)] rounded">
                                                 Diff
                                             </summary>
                                             <pre className="mt-2 text-xs text-[var(--text-secondary)] bg-[var(--bg-muted)] border border-[var(--border-default)] rounded p-3 overflow-x-auto whitespace-pre-wrap">

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FiGitBranch, FiInfo, FiRefreshCw } from "react-icons/fi";
 import { copilotApi, type GraphNode, type GraphResponse } from "@/lib/api/copilot";
 import { LoadingSpinner } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /** Knowledge graph view — zero-dependency force-directed layout.
  *
@@ -155,38 +156,41 @@ export default function KnowledgeGraphPage() {
 
     return (
         <div className="rise-in">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="microtype">Intelligence</p>
-                    <h1 className="font-display text-[28px] mt-1 flex items-center gap-2.5">
-                        <FiGitBranch className="w-6 h-6 text-[var(--accent)]" />
-                        Knowledge graph
-                    </h1>
-                    <p className="text-[13px] text-[var(--text-muted)] mt-1">
-                        How your clients, notices, authorities, documents and owners connect.
-                        Click a notice or document to open it.
-                    </p>
-                </div>
-                <button
-                    onClick={() => refetch()}
-                    className="flex items-center gap-2 h-8 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[12.5px] text-[var(--text-muted)] hover:border-[var(--accent-edge)] transition-colors cursor-pointer"
-                >
-                    <FiRefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} />
-                    Refresh
-                </button>
-            </div>
+            <PageHeader
+                kicker="Intelligence"
+                title="Knowledge graph"
+                subtitle="How your clients, notices, authorities, documents and owners connect. Click a notice or document to open it."
+                actions={
+                    <button
+                        onClick={() => refetch()}
+                        className="flex items-center gap-2 h-8 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[12.5px] text-[var(--text-muted)] hover:border-[var(--accent-edge)] transition-colors cursor-pointer"
+                    >
+                        <FiRefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} />
+                        Refresh
+                    </button>
+                }
+                stats={
+                    data
+                        ? [
+                              { label: "nodes", value: data.counts.nodes, tone: "accent" },
+                              { label: "edges", value: data.counts.edges },
+                              { label: "notices in scope", value: data.counts.notices },
+                          ]
+                        : undefined
+                }
+            />
 
             {/* Legend */}
-            <div className="mt-4 flex flex-wrap gap-4">
+            <div className="flex flex-wrap gap-4">
                 {Object.entries(NODE_STYLE).map(([type, s]) => (
-                    <span key={type} className="flex items-center gap-1.5 text-[11.5px] text-[var(--text-muted)] capitalize">
+                    <span key={type} className="microtype flex items-center gap-1.5">
                         <span className="w-2.5 h-2.5 rounded-full" style={{ background: s.fill }} />
                         {type}
                     </span>
                 ))}
             </div>
 
-            <div ref={containerRef} className="surface-card mt-4 overflow-hidden relative">
+            <div ref={containerRef} className="ledger-panel mt-4 overflow-hidden relative">
                 {isLoading && (
                     <div className="h-[560px] flex items-center justify-center">
                         <LoadingSpinner />
@@ -268,13 +272,13 @@ export default function KnowledgeGraphPage() {
                 )}
 
                 {selected && (
-                    <div className="absolute top-3 right-3 surface-card !bg-[var(--bg-surface)] p-3 w-60">
+                    <div className="absolute top-3 right-3 ledger-panel !bg-[var(--bg-surface)] p-3 w-60">
                         <p className="microtype">{selected.type}</p>
                         <p className="text-[13.5px] font-semibold mt-1 break-words">{selected.label}</p>
                         {Object.entries(selected.meta ?? {})
                             .filter(([, v]) => v)
                             .map(([k, v]) => (
-                                <p key={k} className="text-[11.5px] text-[var(--text-muted)] mt-0.5">
+                                <p key={k} className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5">
                                     {k}: {String(v)}
                                 </p>
                             ))}
@@ -289,9 +293,8 @@ export default function KnowledgeGraphPage() {
             </div>
 
             {data && (
-                <p className="mt-3 text-[11.5px] text-[var(--text-subtle)]">
-                    {data.counts.nodes} nodes · {data.counts.edges} edges across the {data.counts.notices} most
-                    recent notices in scope. Hover to isolate a neighborhood.
+                <p className="microtype mt-3">
+                    Hover a node to isolate its neighborhood.
                 </p>
             )}
         </div>

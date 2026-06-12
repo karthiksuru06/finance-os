@@ -18,6 +18,7 @@ import {
     type WorkflowRun,
 } from "@/lib/api/copilot";
 import { LoadingSpinner } from "@/components";
+import { PageHeader, type PageStat } from "@/components/ui/PageHeader";
 
 /** Workflow automation — rules (trigger + conditions + actions) and the
  *  run history that proves what each rule actually did. */
@@ -128,7 +129,7 @@ function RuleForm({ onClose }: { onClose: () => void }) {
         );
 
     return (
-        <div className="surface-card p-5 mt-4 rise-in">
+        <div className="ledger-panel p-5 mt-4 rise-in">
             <div className="flex items-center justify-between">
                 <h2 className="text-[15px] font-semibold">New workflow rule</h2>
                 <button onClick={onClose} className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--bg-hover)] cursor-pointer" aria-label="Close form">
@@ -345,10 +346,10 @@ function RuleForm({ onClose }: { onClose: () => void }) {
     );
 }
 
-const RUN_TONE: Record<WorkflowRun["status"], string> = {
-    completed: "var(--success)",
-    partial: "var(--warning)",
-    failed: "var(--danger)",
+const RUN_PILL: Record<WorkflowRun["status"], string> = {
+    completed: "bg-[var(--success-soft)] text-[var(--success)]",
+    partial: "bg-[var(--warning-soft)] text-[var(--warning)]",
+    failed: "bg-[var(--danger-soft)] text-[var(--danger)]",
 };
 
 export default function WorkflowsPage() {
@@ -382,43 +383,46 @@ export default function WorkflowsPage() {
 
     const ruleName = (id: number) => rules?.find((r) => r.id === id)?.name ?? `rule #${id}`;
 
+    const headerStats: PageStat[] | undefined = rules
+        ? [
+              { label: "active rules", value: rules.filter((r) => r.enabled).length, tone: "accent" },
+              { label: "total rules", value: rules.length },
+              { label: "recent runs", value: runs?.length ?? 0 },
+          ]
+        : undefined;
+
     return (
         <div className="rise-in">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="microtype">Intelligence</p>
-                    <h1 className="font-display text-[28px] mt-1 flex items-center gap-2.5">
-                        <FiZap className="w-6 h-6 text-[var(--accent)]" />
-                        Workflows
-                    </h1>
-                    <p className="text-[13px] text-[var(--text-muted)] mt-1">
-                        Automation that runs through the same lifecycle, permissions and audit
-                        trail as a human would.
-                    </p>
-                </div>
-                {!creating && (
-                    <button
-                        onClick={() => setCreating(true)}
-                        className="flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] font-semibold hover:opacity-95 cursor-pointer"
-                    >
-                        <FiPlus className="w-4 h-4" />
-                        New rule
-                    </button>
-                )}
-            </div>
+            <PageHeader
+                kicker="Intelligence"
+                title="Workflows"
+                subtitle="Automation that runs through the same lifecycle, permissions and audit trail as a human would."
+                actions={
+                    !creating ? (
+                        <button
+                            onClick={() => setCreating(true)}
+                            className="flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] font-semibold hover:opacity-95 cursor-pointer"
+                        >
+                            <FiPlus className="w-4 h-4" />
+                            New rule
+                        </button>
+                    ) : undefined
+                }
+                stats={headerStats}
+            />
 
             {creating && <RuleForm onClose={() => setCreating(false)} />}
 
             <div className="grid lg:grid-cols-3 gap-6 mt-6">
                 {/* Rules */}
-                <div className="lg:col-span-2 space-y-3">
+                <div className="lg:col-span-2">
                     {isLoading && (
-                        <div className="surface-card p-10 flex justify-center">
+                        <div className="ledger-panel p-10 flex justify-center">
                             <LoadingSpinner />
                         </div>
                     )}
                     {rules && rules.length === 0 && !creating && (
-                        <div className="surface-card p-10 text-center">
+                        <div className="ledger-panel p-10 text-center">
                             <FiZap className="w-6 h-6 text-[var(--accent)] mx-auto" />
                             <p className="mt-3 text-[14px] font-medium">No rules yet</p>
                             <p className="mt-1 text-[12.5px] text-[var(--text-muted)] max-w-sm mx-auto">
@@ -433,8 +437,14 @@ export default function WorkflowsPage() {
                             </button>
                         </div>
                     )}
-                    {rules?.map((rule) => (
-                        <div key={rule.id} className="surface-card p-4">
+                    {rules && rules.length > 0 && (
+                        <div className="ledger-panel">
+                            <div className="px-4 py-2.5 border-b border-[var(--border-subtle)]">
+                                <span className="microtype">Rules</span>
+                            </div>
+                            <div className="divide-y divide-[var(--border-subtle)]">
+                    {rules.map((rule) => (
+                        <div key={rule.id} className="px-4 py-3.5 list-row">
                             <div className="flex items-start gap-3">
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center gap-2 flex-wrap">
@@ -486,12 +496,18 @@ export default function WorkflowsPage() {
                             </div>
                         </div>
                     ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Run history */}
                 <div>
-                    <h2 className="microtype mb-2">Recent runs</h2>
-                    <div className="surface-card divide-y divide-[var(--border-subtle)] max-h-[560px] overflow-y-auto">
+                    <div className="ledger-panel max-h-[560px] overflow-y-auto">
+                        <div className="px-4 py-2.5 border-b border-[var(--border-subtle)]">
+                            <span className="microtype">Recent runs</span>
+                        </div>
+                        <div className="divide-y divide-[var(--border-subtle)]">
                         {(runs ?? []).length === 0 && (
                             <p className="p-5 text-[12.5px] text-[var(--text-muted)]">
                                 No runs yet — runs appear here the moment a rule fires.
@@ -500,16 +516,15 @@ export default function WorkflowsPage() {
                         {runs?.map((run) => (
                             <div key={run.id} className="px-4 py-3 list-row">
                                 <div className="flex items-center gap-2">
-                                    <span
-                                        className="w-1.5 h-1.5 rounded-full shrink-0"
-                                        style={{ background: RUN_TONE[run.status] }}
-                                    />
                                     <span className="text-[12.5px] font-medium truncate">{ruleName(run.rule_id)}</span>
+                                    <span className={`pill !h-5 !text-[10px] shrink-0 ${RUN_PILL[run.status]}`}>
+                                        {run.status}
+                                    </span>
                                     <span className="ml-auto text-[10.5px] text-[var(--text-subtle)] font-mono shrink-0">
                                         {new Date(run.created_at).toLocaleDateString()}
                                     </span>
                                 </div>
-                                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                                <p className="mt-1 text-[11px] font-mono text-[var(--text-muted)]">
                                     {run.notice_id ? `notice #${run.notice_id} · ` : ""}
                                     {(run.result?.actions ?? [])
                                         .map((a) => `${a.type}${a.ok ? " ✓" : " ✗"}`)
@@ -517,6 +532,7 @@ export default function WorkflowsPage() {
                                 </p>
                             </div>
                         ))}
+                        </div>
                     </div>
                     <p className="mt-3 text-[11px] text-[var(--text-subtle)] flex items-start gap-1.5">
                         <FiCheck className="w-3 h-3 mt-0.5 shrink-0" />

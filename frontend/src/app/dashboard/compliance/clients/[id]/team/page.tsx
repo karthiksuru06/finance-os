@@ -15,6 +15,7 @@ import {
 import { AddMemberDialog } from "@/components/compliance/AddMemberDialog";
 import { RoleDescriptionDrawer } from "@/components/compliance/RoleDescriptionDrawer";
 import { extractErrorMessage } from "@/lib/api";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /**
  * Team management page (RBAC-01..06, D-25, D-26, D-27).
@@ -146,31 +147,35 @@ export default function TeamPage({
 
     return (
         <div className="px-6 py-8 max-w-5xl mx-auto">
-            <div className="flex items-center justify-between mb-6">
-                <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-                    Team — {client.name}
-                </h1>
-                <button
-                    type="button"
-                    onClick={() => setShowAdd(true)}
-                    className="
-                        inline-flex items-center gap-2 px-3 py-1.5 rounded-md
-                        bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
-                        hover:bg-[var(--accent-strong)] transition-colors
-                        focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
-                    "
-                >
-                    <FiPlus className="w-3.5 h-3.5" />
-                    Add member
-                </button>
-            </div>
+            <PageHeader
+                kicker="Compliance"
+                title="Team"
+                titleSuffix={client.name}
+                subtitle="Who can see and act on this client's notices, and until when."
+                actions={
+                    <button
+                        type="button"
+                        onClick={() => setShowAdd(true)}
+                        className="
+                            inline-flex items-center gap-2 h-9 px-4 rounded-md
+                            bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
+                            hover:opacity-95 transition-opacity
+                            focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
+                        "
+                    >
+                        <FiPlus className="w-3.5 h-3.5" />
+                        Add member
+                    </button>
+                }
+                stats={[{ label: "members", value: client.memberships.length, tone: "accent" }]}
+            />
 
             {client.memberships.length === 0 ? (
-                <div className="text-center py-12 text-[var(--text-muted)] text-sm">
+                <div className="ledger-panel text-center py-12 text-[var(--text-muted)] text-sm">
                     No team members yet.
                 </div>
             ) : (
-                <div className="space-y-2">
+                <div className="ledger-panel divide-y divide-[var(--border-subtle)]">
                     {client.memberships.map((m) => {
                         const expired = isExpired(m);
                         const expiringSoon = isExpiringSoon(m);
@@ -180,9 +185,7 @@ export default function TeamPage({
                             <div
                                 key={m.id}
                                 className={`
-                                    flex items-center gap-3 p-4 rounded-md
-                                    bg-[var(--bg-elevated)] border border-[var(--border-default)]
-                                    shadow-[var(--shadow-sm)]
+                                    flex items-center gap-3 px-4 py-3 list-row
                                     ${expired ? "opacity-50" : ""}
                                 `}
                             >
@@ -199,7 +202,7 @@ export default function TeamPage({
                                     {COMPLIANCE_ROLE_LABELS[role]}
                                 </button>
                                 <span className="text-sm text-[var(--text-primary)] flex-1">
-                                    User #{m.user_id}
+                                    User <span className="font-mono">#{m.user_id}</span>
                                 </span>
                                 {role === "auditor" && m.access_end && (
                                     <span

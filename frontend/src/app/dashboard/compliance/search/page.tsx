@@ -14,6 +14,7 @@ import { complianceApi } from "@/lib/api/compliance";
 import type { UnifiedSearchHit } from "@/types/compliance";
 import { AuthorityBadge } from "@/components/compliance/AuthorityBadge";
 import { RiskTierDot } from "@/components/compliance/RiskTierDot";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useCurrentClient } from "@/stores/currentClientStore";
 
 /**
@@ -79,15 +80,16 @@ export default function UnifiedSearchPage() {
                 Back to dashboard
             </Link>
 
-            <header className="mb-6">
-                <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight mb-2">
-                    Search
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)]">
-                    Cross-entity search across compliance notices and DMS
-                    documents.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Compliance"
+                title="Search"
+                subtitle="Cross-entity search across compliance notices and DMS documents."
+                stats={
+                    query.length > 0 && searchQ.data
+                        ? [{ label: "results", value: hits.length, tone: hits.length > 0 ? "accent" : "default" }]
+                        : undefined
+                }
+            />
 
             <div className="mb-4 flex flex-wrap items-center gap-3">
                 <div className="relative flex-1 min-w-[280px]">
@@ -100,7 +102,7 @@ export default function UnifiedSearchPage() {
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         placeholder="Search notices and documents…"
-                        className="w-full bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded pl-10 pr-3 h-10 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)]"
+                        className="w-full bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-md pl-10 pr-3 h-10 text-[14px] text-[var(--text-primary)] placeholder:font-mono placeholder:text-[12px] placeholder:text-[var(--text-disabled)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-edge)]"
                         autoFocus
                     />
                 </div>
@@ -132,16 +134,16 @@ function FilterTabs({
         { id: "document", label: "Documents" },
     ];
     return (
-        <div className="inline-flex items-center gap-1 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded p-1">
+        <div className="inline-flex h-10 items-stretch border border-[var(--border-default)] rounded-md overflow-hidden divide-x divide-[var(--border-subtle)]">
             {tabs.map((t) => (
                 <button
                     key={t.id}
                     type="button"
                     onClick={() => onChange(t.id)}
-                    className={`px-3 h-7 text-[12px] rounded ${
+                    className={`px-3.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                         value === t.id
                             ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                            : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                     }`}
                 >
                     {t.label}
@@ -214,7 +216,7 @@ function ResultArea({
             }
             aria-busy={isRefetching}
         >
-            <ul className="space-y-2 mb-3">
+            <ul className="ledger-panel divide-y divide-[var(--border-subtle)] overflow-hidden mb-3">
                 {hits.map((hit) => (
                     <SearchHitRow key={`${hit.entity_type}-${hit.entity_id}`} hit={hit} />
                 ))}
@@ -237,7 +239,7 @@ function SearchHitRow({ hit }: { hit: UnifiedSearchHit }) {
         <li>
             <Link
                 href={href}
-                className="block rounded border border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-3 hover:border-[var(--accent-edge)] hover:bg-[var(--bg-hover)] shadow-[var(--shadow-sm)] transition-colors"
+                className="list-row block px-4 py-3 transition-colors"
             >
                 <div className="flex items-start gap-3">
                     <Icon
@@ -250,7 +252,7 @@ function SearchHitRow({ hit }: { hit: UnifiedSearchHit }) {
                             <span className="text-[13px] text-[var(--text-primary)] font-mono truncate">
                                 {hit.title}
                             </span>
-                            <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
                                 {hit.entity_type}
                             </span>
                             {isNotice && typeof md.authority === "string" && (
@@ -271,7 +273,7 @@ function SearchHitRow({ hit }: { hit: UnifiedSearchHit }) {
                             </p>
                         )}
                     </div>
-                    <span className="text-[10px] text-[var(--text-muted)] tabular-nums shrink-0 ml-2">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums shrink-0 ml-2">
                         {hit.rank.toFixed(3)}
                     </span>
                 </div>
@@ -282,7 +284,7 @@ function SearchHitRow({ hit }: { hit: UnifiedSearchHit }) {
 
 function BackendNote({ backend, count }: { backend: string; count: number }) {
     return (
-        <div className="flex items-center gap-2 px-3 py-2 text-[11px] text-[var(--text-muted)] bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded">
+        <div className="ledger-panel flex items-center gap-2 px-3 py-2 font-mono text-[11px] text-[var(--text-muted)]">
             <FiInfo className="w-3 h-3 shrink-0" />
             <span>
                 {count} result{count === 1 ? "" : "s"} via{" "}

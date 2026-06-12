@@ -8,6 +8,7 @@ import { complianceApi } from "@/lib/api/compliance";
 import { useCurrentClient } from "@/stores/currentClientStore";
 import type { ClientDetail, DashboardAggregates } from "@/types/compliance";
 import BrandingSection from "@/components/compliance/BrandingSection";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 /**
  * Client detail page (CLIENT-01).
@@ -119,84 +120,85 @@ export default function ClientDetailPage({
 
     return (
         <div className="px-6 py-8 max-w-5xl mx-auto space-y-6">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-                        {client.name}
-                    </h1>
-                    <p className="text-[var(--text-muted)] text-sm">
-                        {client.client_type
-                            .replace("_", " ")
-                            .toUpperCase()}
+            <PageHeader
+                kicker="Compliance"
+                title={client.name}
+                subtitle={
+                    <span className="font-mono text-[12px] uppercase tracking-wide">
+                        {client.client_type.replace("_", " ").toUpperCase()}
                         {client.industry && ` — ${client.industry}`}
-                    </p>
-                </div>
-                <div className="flex gap-2 flex-shrink-0">
-                    <Link
-                        href={`/dashboard/compliance/clients/${clientId}/team`}
-                        className="
-                            inline-flex items-center gap-2 px-3 py-1.5 rounded-md
-                            bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm
-                            hover:border-[var(--border-emphasis)] hover:bg-[var(--bg-hover)] transition-colors
-                        "
-                    >
-                        <FiUsers className="w-3.5 h-3.5" />
-                        Team
-                    </Link>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard label="Total notices" value={dashboard?.total ?? 0} />
-                <StatCard
-                    label="Overdue"
-                    value={dashboard?.overdue ?? 0}
-                    accent="var(--danger)"
-                />
-                <StatCard
-                    label="Authorities"
-                    value={
-                        Object.keys(dashboard?.by_authority ?? {}).length
-                    }
-                    accent="var(--accent)"
-                />
-                <StatCard
-                    label="Unscored"
-                    value={unscored}
-                    accent="var(--text-muted)"
-                />
-            </div>
+                    </span>
+                }
+                actions={
+                    <>
+                        <Link
+                            href={`/dashboard/compliance/clients/${clientId}/team`}
+                            className="
+                                inline-flex items-center gap-2 h-9 px-3 rounded-md
+                                bg-[var(--bg-elevated)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm
+                                hover:border-[var(--border-emphasis)] hover:bg-[var(--bg-hover)] transition-colors
+                            "
+                        >
+                            <FiUsers className="w-3.5 h-3.5" />
+                            Team
+                        </Link>
+                        <Link
+                            href={`/dashboard/compliance?client_id=${clientId}`}
+                            className="
+                                inline-flex items-center gap-2 h-9 px-4 rounded-md
+                                bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
+                                hover:opacity-95 transition-opacity
+                                focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
+                            "
+                        >
+                            <FiFileText className="w-4 h-4" />
+                            View notices
+                        </Link>
+                    </>
+                }
+                stats={[
+                    { label: "total notices", value: dashboard?.total ?? 0 },
+                    { label: "overdue", value: dashboard?.overdue ?? 0, tone: "danger" },
+                    {
+                        label: "authorities",
+                        value: Object.keys(dashboard?.by_authority ?? {}).length,
+                        tone: "accent",
+                    },
+                    { label: "unscored", value: unscored },
+                ]}
+                className="!mb-0"
+            />
 
             <BrandingSection client={client} />
 
-            <div className="surface-card p-6">
-                <h2 className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)] mb-4">
-                    Registrations
-                </h2>
+            <div className="ledger-panel">
+                <div className="px-4 py-2.5 border-b border-[var(--border-subtle)]">
+                    <span className="microtype">Registrations</span>
+                </div>
                 {client.registrations.length === 0 ? (
-                    <p className="text-sm text-[var(--text-muted)]">
+                    <p className="px-4 py-4 text-sm text-[var(--text-muted)]">
                         No registrations.
                     </p>
                 ) : (
-                    <div className="space-y-2">
+                    <div className="divide-y divide-[var(--border-subtle)]">
                         {client.registrations.map((r) => (
                             <div
                                 key={r.id}
-                                className="flex items-center gap-3 text-sm"
+                                className="flex items-center gap-3 px-4 py-2.5 text-sm list-row"
                             >
-                                <span className="text-[11px] uppercase text-[var(--text-muted)] w-12 font-medium tracking-wider">
+                                <span className="text-[10.5px] font-mono uppercase text-[var(--text-muted)] w-12 tracking-wider">
                                     {r.type}
                                 </span>
-                                <span className="text-[var(--text-primary)] tabular-nums font-medium">
+                                <span className="text-[var(--text-primary)] font-mono tabular-nums font-medium">
                                     {r.value}
                                 </span>
                                 {r.state && (
-                                    <span className="text-[11px] text-[var(--text-subtle)]">
+                                    <span className="text-[11px] font-mono text-[var(--text-subtle)]">
                                         State {r.state}
                                     </span>
                                 )}
                                 {!r.is_active && (
-                                    <span className="text-[11px] text-[var(--danger)] uppercase">
+                                    <span className="pill !h-5 !text-[10px] bg-[var(--danger-soft)] text-[var(--danger)]">
                                         Inactive
                                     </span>
                                 )}
@@ -204,45 +206,6 @@ export default function ClientDetailPage({
                         ))}
                     </div>
                 )}
-            </div>
-
-            <div>
-                <Link
-                    href={`/dashboard/compliance?client_id=${clientId}`}
-                    className="
-                        inline-flex items-center gap-2 px-4 py-2 rounded-md
-                        bg-[var(--accent)] text-[var(--accent-contrast)] text-sm font-medium
-                        hover:bg-[var(--accent-strong)] transition-colors
-                        focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
-                    "
-                >
-                    <FiFileText className="w-4 h-4" />
-                    View notices
-                </Link>
-            </div>
-        </div>
-    );
-}
-
-function StatCard({
-    label,
-    value,
-    accent,
-}: {
-    label: string;
-    value: number;
-    accent?: string;
-}) {
-    return (
-        <div className="surface-card p-5">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">
-                {label}
-            </div>
-            <div
-                className="text-2xl font-semibold tabular-nums leading-tight"
-                style={{ color: accent ?? "var(--text-primary)" }}
-            >
-                {value}
             </div>
         </div>
     );

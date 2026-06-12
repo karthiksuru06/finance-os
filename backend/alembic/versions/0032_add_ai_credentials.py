@@ -6,7 +6,7 @@ Create Date: 2026-05-08
 
 Why:
     Client requested an "Ask AI" surface that uses each tenant's own
-    Anthropic / Google Gemini API key (BYOK), scoped only to TaxSync
+    Anthropic / Google Gemini API key (BYOK), scoped only to Finance OS
     work (compliance notices, vendor invoices, regulatory deadlines).
 
     One row per compliance_client (UNIQUE on client_id) — keys are

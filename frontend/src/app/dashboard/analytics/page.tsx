@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { documentsApi } from "@/lib/api";
 import { LoadingSpinner, Skeleton } from "@/components";
+import { PageHeader, type PageStat } from "@/components/ui/PageHeader";
 
 const TrendsChart = dynamic(() => import("@/components/analytics/TrendsChart"), {
     ssr: false,
@@ -95,21 +96,17 @@ export default function AnalyticsPage() {
     );
 
     if (loading) {
-        // Mirror the real layout (header + 4 stat cards + trends chart + the
-        // two-up donut/status row) so the 2-3s cold fetch against the remote
+        // Mirror the real layout (header + trends chart + the two-up
+        // donut/status row) so the 2-3s cold fetch against the remote
         // DB reads as "this page is arriving", not a spinner on a blank area.
         return (
             <div role="status" aria-busy="true" aria-live="polite">
                 <span className="sr-only">Loading analytics</span>
-                <div className="mb-8">
-                    <h1 className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>Analytics</h1>
-                    <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>Insights into your document library</p>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <Skeleton key={i} className="h-[92px]" />
-                    ))}
-                </div>
+                <PageHeader
+                    kicker="Intelligence"
+                    title="Analytics"
+                    subtitle="Insights into your document library"
+                />
                 <Skeleton className="h-[268px] mb-4" />
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <Skeleton className="h-[248px]" />
@@ -130,10 +127,11 @@ export default function AnalyticsPage() {
     if (total === 0 && trends.length === 0) {
         return (
             <div>
-                <div className="mb-8">
-                    <h1 className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>Analytics</h1>
-                    <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>Insights into your document library</p>
-                </div>
+                <PageHeader
+                    kicker="Intelligence"
+                    title="Analytics"
+                    subtitle="Insights into your document library"
+                />
                 <div className="flex flex-col items-center justify-center py-24 text-center">
                     <div
                         className="w-12 h-12 rounded-full flex items-center justify-center mb-4 border"
@@ -170,75 +168,38 @@ export default function AnalyticsPage() {
         { label: "Failed",     value: failed,     color: "var(--danger)" },
     ];
 
-    const statCards = [
-        { label: "Total Documents", value: total,      color: "var(--text-primary)" },
-        { label: "Processing",      value: processing, color: "var(--warning)" },
-        { label: "Completed",       value: completed,  color: "var(--success)" },
-        { label: "Failed",          value: failed,     color: "var(--danger)" },
+    const headerStats: PageStat[] = [
+        { label: "documents",  value: total },
+        { label: "processing", value: processing, tone: "warning" },
+        { label: "completed",  value: completed,  tone: "success" },
+        { label: "failed",     value: failed,     tone: "danger" },
     ];
 
     return (
         <div>
-            <div className="mb-8">
-                <h1 className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>Analytics</h1>
-                <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>Insights into your document library</p>
-            </div>
-
-            {/* Stat Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                {statCards.map((card) => (
-                    <div
-                        key={card.label}
-                        className="rounded-lg p-5 text-center border"
-                        style={{
-                            background: "var(--bg-elevated)",
-                            borderColor: "var(--border-default)",
-                            boxShadow: "var(--shadow-sm)",
-                        }}
-                    >
-                        <p className="text-2xl font-semibold tabular-nums" style={{ color: card.color }}>{card.value}</p>
-                        <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>{card.label}</p>
-                    </div>
-                ))}
-            </div>
+            <PageHeader
+                kicker="Intelligence"
+                title="Analytics"
+                subtitle="Insights into your document library"
+                stats={headerStats}
+            />
 
             {/* Upload Trends */}
-            <div
-                className="rounded-lg p-5 mb-4 border"
-                style={{
-                    background: "var(--bg-elevated)",
-                    borderColor: "var(--border-default)",
-                    boxShadow: "var(--shadow-sm)",
-                }}
-            >
-                <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--text-primary)" }}>Upload Trends</h2>
+            <div className="ledger-panel p-5 mb-4">
+                <h2 className="microtype mb-4">Upload trends</h2>
                 <TrendsChart data={trendData} />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* Category Distribution - Donut Chart */}
-                <div
-                    className="rounded-lg p-5 border"
-                    style={{
-                        background: "var(--bg-elevated)",
-                        borderColor: "var(--border-default)",
-                        boxShadow: "var(--shadow-sm)",
-                    }}
-                >
-                    <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--text-primary)" }}>Category Distribution</h2>
+                <div className="ledger-panel p-5">
+                    <h2 className="microtype mb-4">Category distribution</h2>
                     <CategoryDonut data={pieData} />
                 </div>
 
                 {/* Processing Status - Horizontal Segmented Bar */}
-                <div
-                    className="rounded-lg p-5 border"
-                    style={{
-                        background: "var(--bg-elevated)",
-                        borderColor: "var(--border-default)",
-                        boxShadow: "var(--shadow-sm)",
-                    }}
-                >
-                    <h2 className="text-sm font-semibold mb-4" style={{ color: "var(--text-primary)" }}>Processing Status</h2>
+                <div className="ledger-panel p-5">
+                    <h2 className="microtype mb-4">Processing status</h2>
 
                     {total > 0 ? (
                         <>
@@ -276,7 +237,7 @@ export default function AnalyticsPage() {
                                                 />
                                                 <span className="text-xs" style={{ color: "var(--text-secondary)" }}>{s.label}</span>
                                             </div>
-                                            <span className="text-xs font-medium tabular-nums" style={{ color: "var(--text-primary)" }}>
+                                            <span className="text-xs font-mono tabular-nums" style={{ color: "var(--text-primary)" }}>
                                                 {s.value} ({pct.toFixed(0)}%)
                                             </span>
                                         </div>

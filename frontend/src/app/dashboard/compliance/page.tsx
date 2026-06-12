@@ -11,8 +11,8 @@ import {
     FiAlertTriangle,
     FiShield,
     FiMail,
-    FiInfo,
 } from "react-icons/fi";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useCurrentClient } from "@/stores/currentClientStore";
 import { complianceApi } from "@/lib/api/compliance";
 import {
@@ -199,37 +199,65 @@ export default function ComplianceDashboardPage() {
 
     return (
         <div className="space-y-6">
-            {/* ── Hero header ─────────────────────────────────────── */}
-            <header className="space-y-2">
-                <p className="microtype">Compliance · Notice workflow</p>
-                <div className="flex items-end justify-between gap-4 flex-wrap">
-                    <div>
-                        <h1 className="text-[28px] leading-[1.15] font-semibold text-[var(--text-primary)] tracking-tight">
-                            Compliance notices
-                        </h1>
-                        <p className="text-[14px] text-[var(--text-muted)] mt-1.5 max-w-2xl">
-                            {crossClientMode
-                                ? "Every regulator notice across the clients you have access to. Triage, draft a response, and track the audit chain end-to-end."
-                                : "Every regulator notice for this organization, end-to-end: receive, triage, draft a response, file it, and keep the audit trail. The cards below show what needs attention next."}
-                        </p>
-                    </div>
-                    {tenantSelected && (
+            <PageHeader
+                kicker="Compliance"
+                title="Notices"
+                titleSuffix={crossClientMode ? "across clients" : undefined}
+                subtitle={
+                    crossClientMode
+                        ? "Every regulator notice across the clients you have access to. Triage, draft a response, and track the audit chain end-to-end."
+                        : "Every regulator notice for this organization, end-to-end: receive, triage, draft a response, file it, and keep the audit trail. The cards below show what needs attention next."
+                }
+                actions={
+                    tenantSelected ? (
                         <Link
                             href="/dashboard/compliance/notices/new"
                             className="
-                                inline-flex items-center gap-2 h-10 px-4 rounded-md
-                                bg-[var(--accent)] hover:bg-[var(--accent-strong)]
-                                text-[14px] font-medium text-[var(--accent-contrast)]
-                                transition-colors duration-150 cursor-pointer
-                                shadow-sm
+                                inline-flex items-center gap-2 h-8 px-3 rounded-md
+                                bg-[var(--accent)] hover:opacity-90
+                                text-[13px] font-medium text-[var(--accent-contrast)]
+                                transition-opacity duration-150 cursor-pointer
                             "
                         >
                             <FiUpload className="w-3.5 h-3.5" />
                             Upload notice
                         </Link>
-                    )}
-                </div>
-            </header>
+                    ) : undefined
+                }
+                stats={
+                    tenantSelected
+                        ? [
+                              {
+                                  label: "total",
+                                  value: dashboardQ.isLoading
+                                      ? "—"
+                                      : totalNotices.toLocaleString("en-IN"),
+                              },
+                              {
+                                  label: "overdue",
+                                  value: dashboardQ.isLoading
+                                      ? "—"
+                                      : overdue.toLocaleString("en-IN"),
+                                  tone: "danger",
+                              },
+                              {
+                                  label: "authorities",
+                                  value: dashboardQ.isLoading
+                                      ? "—"
+                                      : distinctAuthorities.toLocaleString(
+                                            "en-IN"
+                                        ),
+                              },
+                              {
+                                  label: "unscored",
+                                  value: dashboardQ.isLoading
+                                      ? "—"
+                                      : unscored.toLocaleString("en-IN"),
+                              },
+                          ]
+                        : undefined
+                }
+            />
 
             {!tenantSelected ? (
                 <NoTenantSelected />
@@ -262,7 +290,7 @@ export default function ComplianceDashboardPage() {
                             const inner = (
                                 <>
                                     <div className="flex items-center justify-between">
-                                        <span className={`text-[11px] font-medium uppercase tracking-wider ${toneLabel}`}>
+                                        <span className={`font-mono text-[10px] uppercase tracking-[0.14em] ${toneLabel}`}>
                                             {stage.label}
                                         </span>
                                         <span className="font-mono tabular-nums text-[22px] font-semibold text-[var(--text-primary)] leading-none">
@@ -273,7 +301,7 @@ export default function ComplianceDashboardPage() {
                                         {stage.sub}
                                     </p>
                                     {isInteractive && (
-                                        <p className="text-[10.5px] text-[var(--text-subtle)] mt-2 uppercase tracking-wider">
+                                        <p className="font-mono text-[10px] text-[var(--text-subtle)] mt-2 uppercase tracking-[0.14em]">
                                             {filterActive ? "Filter active — click to clear" : "Click to filter"}
                                         </p>
                                     )}
@@ -281,7 +309,7 @@ export default function ComplianceDashboardPage() {
                             );
 
                             const baseClasses = `
-                                text-left p-4 rounded-lg border bg-[var(--bg-surface)]
+                                text-left p-4 rounded-[10px] border bg-[var(--bg-surface)]
                                 ${toneRing}
                                 transition-colors duration-150
                             `;
@@ -322,33 +350,29 @@ export default function ComplianceDashboardPage() {
                         })}
                     </section>
 
-                    {/* ── Risk distribution + quick stats ─────────────── */}
+                    {/* ── Risk distribution ───────────────────────────── */}
                     <section
-                        className="surface-card p-5"
-                        aria-label="Risk distribution and counts"
+                        className="ledger-panel p-5"
+                        aria-label="Risk distribution"
                     >
-                        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-                            <div className="md:col-span-7">
-                                <div className="flex items-center justify-between mb-3">
-                                    <div>
-                                        <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
-                                            Risk distribution
-                                        </h2>
-                                        <p className="text-[12.5px] text-[var(--text-muted)] mt-0.5">
-                                            {scoredTotal > 0
-                                                ? `${scoredTotal} scored notice${scoredTotal === 1 ? "" : "s"}`
-                                                : "No notices have been risk-scored yet"}
-                                        </p>
-                                    </div>
-                                    <span className="font-mono tabular-nums text-[26px] font-semibold text-[var(--text-primary)]">
-                                        {totalNotices.toLocaleString("en-IN")}
-                                    </span>
-                                </div>
-                                <RiskDistributionBar
-                                    counts={byRiskTier}
-                                    isLoading={dashboardQ.isLoading}
-                                />
-                                <div className="flex flex-wrap gap-2 mt-3">
+                        <div className="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 className="kicker">Risk distribution</h2>
+                                <p className="text-[12.5px] text-[var(--text-muted)] mt-1">
+                                    {scoredTotal > 0
+                                        ? `${scoredTotal} scored notice${scoredTotal === 1 ? "" : "s"}`
+                                        : "No notices have been risk-scored yet"}
+                                </p>
+                            </div>
+                            <span className="stat-figure text-[26px] font-semibold text-[var(--text-primary)]">
+                                {totalNotices.toLocaleString("en-IN")}
+                            </span>
+                        </div>
+                        <RiskDistributionBar
+                            counts={byRiskTier}
+                            isLoading={dashboardQ.isLoading}
+                        />
+                        <div className="flex flex-wrap gap-2 mt-3">
                                     {RISK_CONFIG.map((r) => {
                                         const count = byRiskTier[r.key] ?? 0;
                                         return (
@@ -394,38 +418,6 @@ export default function ComplianceDashboardPage() {
                                             </span>
                                         </span>
                                     )}
-                                </div>
-                            </div>
-                            <div className="md:col-span-5 grid grid-cols-2 gap-3">
-                                <QuickStat
-                                    label="Total"
-                                    value={totalNotices}
-                                    tint="var(--accent)"
-                                    icon={FiShield}
-                                    isLoading={dashboardQ.isLoading}
-                                />
-                                <QuickStat
-                                    label="Overdue"
-                                    value={overdue}
-                                    tint="var(--danger)"
-                                    icon={FiAlertTriangle}
-                                    isLoading={dashboardQ.isLoading}
-                                />
-                                <QuickStat
-                                    label="Authorities"
-                                    value={distinctAuthorities}
-                                    tint="var(--info)"
-                                    icon={FiShield}
-                                    isLoading={dashboardQ.isLoading}
-                                />
-                                <QuickStat
-                                    label="Unscored"
-                                    value={unscored}
-                                    tint="var(--text-muted)"
-                                    icon={FiInfo}
-                                    isLoading={dashboardQ.isLoading}
-                                />
-                            </div>
                         </div>
                     </section>
 
@@ -479,9 +471,9 @@ export default function ComplianceDashboardPage() {
                                                     }
                                                     disabled={page <= 1}
                                                     className="
-                                                        inline-flex items-center gap-1 px-3 py-1.5 rounded-md
-                                                        border border-[var(--border-default)]
-                                                        bg-[var(--bg-elevated)] text-[var(--text-primary)]
+                                                        inline-flex items-center gap-1 h-8 px-3 rounded-md text-[12.5px]
+                                                        border border-[var(--border-subtle)]
+                                                        bg-[var(--bg-surface)] text-[var(--text-primary)]
                                                         hover:bg-[var(--bg-hover)] hover:border-[var(--border-emphasis)]
                                                         disabled:opacity-40 disabled:cursor-not-allowed
                                                         focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
@@ -505,9 +497,9 @@ export default function ComplianceDashboardPage() {
                                                         page >= totalPages
                                                     }
                                                     className="
-                                                        inline-flex items-center gap-1 px-3 py-1.5 rounded-md
-                                                        border border-[var(--border-default)]
-                                                        bg-[var(--bg-elevated)] text-[var(--text-primary)]
+                                                        inline-flex items-center gap-1 h-8 px-3 rounded-md text-[12.5px]
+                                                        border border-[var(--border-subtle)]
+                                                        bg-[var(--bg-surface)] text-[var(--text-primary)]
                                                         hover:bg-[var(--bg-hover)] hover:border-[var(--border-emphasis)]
                                                         disabled:opacity-40 disabled:cursor-not-allowed
                                                         focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
@@ -600,59 +592,12 @@ function RiskDistributionBar({
     );
 }
 
-/* ── Quick stat tile ───────────────────────────────────────── */
-function QuickStat({
-    label,
-    value,
-    tint,
-    icon: Icon,
-    isLoading,
-}: {
-    label: string;
-    value: number;
-    tint: string;
-    icon: React.ComponentType<{ className?: string }>;
-    isLoading: boolean;
-}) {
-    return (
-        <div
-            className="rounded-lg border border-[var(--border-default)] p-3 flex items-center gap-3"
-            style={{
-                backgroundColor: `color-mix(in srgb, ${tint} 6%, var(--bg-elevated))`,
-            }}
-        >
-            <div
-                className="w-9 h-9 rounded-md flex items-center justify-center shrink-0"
-                style={{
-                    backgroundColor: `color-mix(in srgb, ${tint} 14%, transparent)`,
-                    color: tint,
-                }}
-            >
-                <Icon className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-                <p className="microtype text-[var(--text-muted)]">{label}</p>
-                {isLoading ? (
-                    <div className="h-5 w-12 mt-1 bg-[var(--bg-hover)] rounded animate-pulse" />
-                ) : (
-                    <p
-                        className="font-mono tabular-nums text-[20px] leading-none font-semibold mt-0.5"
-                        style={{ color: "var(--text-primary)" }}
-                    >
-                        {value.toLocaleString("en-IN")}
-                    </p>
-                )}
-            </div>
-        </div>
-    );
-}
-
 /* ── Empty / error states ──────────────────────────────────── */
 function NoTenantSelected() {
     return (
-        <div className="surface-card p-12 text-center">
-            <div className="w-14 h-14 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-edge)] flex items-center justify-center mx-auto mb-4">
-                <FiShield className="w-6 h-6 text-[var(--accent)]" />
+        <div className="ledger-panel p-12 text-center">
+            <div className="w-12 h-12 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-edge)] flex items-center justify-center mx-auto mb-4">
+                <FiShield className="w-5 h-5 text-[var(--accent)]" />
             </div>
             <h2 className="text-[16px] font-semibold text-[var(--text-primary)] mb-1.5">
                 Select a client to begin
@@ -668,12 +613,9 @@ function NoTenantSelected() {
 
 function EmptyNoticesState() {
     return (
-        <div className="surface-card p-10 text-center">
-            <div className="relative w-20 h-20 mx-auto mb-5">
-                <div className="absolute inset-0 rounded-full bg-[var(--accent-soft)] blur-xl opacity-60" />
-                <div className="relative w-full h-full rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center shadow-[var(--shadow-md)]">
-                    <FiShield className="w-8 h-8 text-[var(--accent)]" />
-                </div>
+        <div className="ledger-panel p-10 text-center">
+            <div className="w-14 h-14 mx-auto mb-5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center">
+                <FiShield className="w-6 h-6 text-[var(--accent)]" />
             </div>
             <h2 className="text-[18px] font-semibold text-[var(--text-primary)] mb-1.5">
                 No notices yet
@@ -686,11 +628,10 @@ function EmptyNoticesState() {
                 <Link
                     href="/dashboard/email/connect"
                     className="
-                        inline-flex items-center gap-2 h-10 px-4 rounded-md
-                        bg-[var(--accent)] hover:bg-[var(--accent-strong)]
-                        text-[14px] font-medium text-[var(--accent-contrast)]
-                        transition-colors duration-150 cursor-pointer
-                        shadow-sm
+                        inline-flex items-center gap-2 h-8 px-3 rounded-md
+                        bg-[var(--accent)] hover:opacity-90
+                        text-[13px] font-medium text-[var(--accent-contrast)]
+                        transition-opacity duration-150 cursor-pointer
                     "
                 >
                     <FiMail className="w-3.5 h-3.5" />
@@ -699,10 +640,10 @@ function EmptyNoticesState() {
                 <Link
                     href="/dashboard/compliance/notices/new"
                     className="
-                        inline-flex items-center gap-2 h-10 px-4 rounded-md
-                        border border-[var(--border-default)]
-                        bg-[var(--bg-elevated)]
-                        text-[14px] font-medium text-[var(--text-primary)]
+                        inline-flex items-center gap-2 h-8 px-3 rounded-md
+                        border border-[var(--border-subtle)]
+                        bg-[var(--bg-surface)]
+                        text-[13px] font-medium text-[var(--text-primary)]
                         hover:bg-[var(--bg-hover)] hover:border-[var(--border-emphasis)]
                         transition-colors duration-150 cursor-pointer
                     "
@@ -717,12 +658,9 @@ function EmptyNoticesState() {
 
 function NoticesErrorState({ onRetry }: { onRetry: () => void }) {
     return (
-        <div className="surface-card p-10 text-center" role="alert">
-            <div className="relative w-20 h-20 mx-auto mb-5">
-                <div className="absolute inset-0 rounded-full bg-[var(--danger-soft)] blur-xl opacity-60" />
-                <div className="relative w-full h-full rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-default)] flex items-center justify-center shadow-[var(--shadow-md)]">
-                    <FiAlertTriangle className="w-8 h-8 text-[var(--danger)]" />
-                </div>
+        <div className="ledger-panel p-10 text-center" role="alert">
+            <div className="w-14 h-14 mx-auto mb-5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center">
+                <FiAlertTriangle className="w-6 h-6 text-[var(--danger)]" />
             </div>
             <h2 className="text-[18px] font-semibold text-[var(--text-primary)] mb-1.5">
                 Couldn&apos;t load notices
@@ -735,10 +673,10 @@ function NoticesErrorState({ onRetry }: { onRetry: () => void }) {
                 type="button"
                 onClick={onRetry}
                 className="
-                    inline-flex items-center gap-2 h-10 px-4 rounded-md
-                    border border-[var(--border-default)]
-                    bg-[var(--bg-elevated)]
-                    text-[14px] font-medium text-[var(--text-primary)]
+                    inline-flex items-center gap-2 h-8 px-3 rounded-md
+                    border border-[var(--border-subtle)]
+                    bg-[var(--bg-surface)]
+                    text-[13px] font-medium text-[var(--text-primary)]
                     hover:bg-[var(--bg-hover)] hover:border-[var(--border-emphasis)]
                     focus:outline-none focus:ring-2 focus:ring-[var(--accent-edge)]
                     transition-colors duration-150 cursor-pointer

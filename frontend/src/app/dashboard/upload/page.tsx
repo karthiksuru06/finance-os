@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import { documentsApi, extractErrorMessage } from "@/lib/api";
 import { ConfidenceBadge } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { FiUploadCloud, FiFile, FiCheckCircle, FiX, FiLoader, FiLock } from "react-icons/fi";
 
 interface UploadItem {
@@ -176,23 +177,36 @@ export default function UploadPage() {
         );
     }
 
+    const completedCount = uploads.filter((u) => u.status === "completed").length;
+    const failedCount = uploads.filter((u) => u.status === "failed" || u.status === "error").length;
+
     return (
         <div>
-            <div className="mb-8">
-                <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">Upload</h1>
-                <p className="text-sm mt-1 text-[var(--text-muted)]">Drop files to classify them with AI</p>
-            </div>
+            <PageHeader
+                kicker="Workspace"
+                title="Upload"
+                subtitle="Drop files to classify them with AI"
+                stats={
+                    uploads.length > 0
+                        ? [
+                            { label: "files", value: uploads.length },
+                            { label: "completed", value: completedCount, tone: completedCount > 0 ? "success" : "default" },
+                            { label: "failed", value: failedCount, tone: failedCount > 0 ? "danger" : "default" },
+                        ]
+                        : undefined
+                }
+            />
 
             <div
                 {...getRootProps()}
                 className={`
-                    rounded-xl p-16 text-center cursor-pointer border-2 group
-                    transition-all duration-200 hover:shadow-sm
+                    rounded-[10px] p-16 text-center cursor-pointer border border-dashed group
+                    transition-colors duration-200
                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]
                     ${
                         isDragActive
-                            ? "border-solid border-[var(--accent)] bg-[var(--accent-soft)]"
-                            : "border-dashed border-[var(--border-default)] bg-[color-mix(in_srgb,var(--bg-elevated)_60%,transparent)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                            ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                            : "border-[var(--border-emphasis)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
                     }
                 `}
             >
@@ -207,10 +221,10 @@ export default function UploadPage() {
                         className={`w-7 h-7 transition-colors ${isDragActive ? "text-[var(--accent)]" : "text-[var(--text-secondary)] group-hover:text-[var(--accent)]"}`}
                     />
                 </div>
-                <p className="text-base font-medium mb-1 text-[var(--text-primary)]">
+                <p className="text-base font-medium mb-2 text-[var(--text-primary)]">
                     {isDragActive ? "Release to upload" : "Drop files here or click to browse"}
                 </p>
-                <p className="text-xs text-[var(--text-muted)]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
                     PDF, PNG, JPG, TIFF, DOCX &middot; up to 16 MB each
                 </p>
             </div>
@@ -218,15 +232,16 @@ export default function UploadPage() {
             {uploads.length > 0 && (
                 <div className="mt-6">
                     <div className="flex items-center justify-between mb-3">
-                        <span className="text-sm text-[var(--text-secondary)]">
+                        <span className="font-mono tabular-nums text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)]">
                             {uploads.length} file{uploads.length !== 1 ? "s" : ""}
                         </span>
                         <div className="flex gap-2">
                             <button
                                 onClick={clearAll}
                                 className="
-                                    text-xs px-2 py-1 rounded-md transition-colors cursor-pointer
-                                    text-[var(--text-muted)] hover:text-[var(--text-primary)]
+                                    text-xs px-3 py-1.5 rounded-md transition-colors cursor-pointer
+                                    border border-[var(--border-default)] bg-[var(--bg-surface)]
+                                    text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-emphasis)]
                                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]
                                 "
                             >
@@ -247,14 +262,7 @@ export default function UploadPage() {
                             </button>
                         </div>
                     </div>
-                    <div
-                        className="rounded-lg overflow-hidden border"
-                        style={{
-                            background: "var(--bg-elevated)",
-                            borderColor: "var(--border-default)",
-                            boxShadow: "var(--shadow-sm)",
-                        }}
-                    >
+                    <div className="ledger-panel overflow-hidden">
                         <AnimatePresence>
                             {uploads.map((item, idx) => {
                                 const isComplete = item.status === "completed";
@@ -288,7 +296,7 @@ export default function UploadPage() {
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-sm truncate" style={{ color: "var(--text-primary)" }}>{item.file.name}</p>
-                                                <p className="text-xs" style={{ color: "var(--text-muted)" }}>{formatSize(item.file.size)}</p>
+                                                <p className="font-mono tabular-nums text-[11px]" style={{ color: "var(--text-muted)" }}>{formatSize(item.file.size)}</p>
                                             </div>
                                             {item.status === "queued" && (
                                                 <button
