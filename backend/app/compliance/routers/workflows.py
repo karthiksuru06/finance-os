@@ -153,9 +153,10 @@ def list_rules(
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.NOTICE_VIEW)
     ),
+    active_client_id: Optional[int] = Depends(get_active_client_id),
     db: Session = Depends(get_db),
 ):
-    rules = db.execute(_scoped_rules_stmt(get_active_client_id())).scalars().all()
+    rules = db.execute(_scoped_rules_stmt(active_client_id)).scalars().all()
     return [WorkflowRuleOut.model_validate(r) for r in rules]
 
 
@@ -166,10 +167,11 @@ def create_rule(
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.CLIENT_MANAGE_TEAM)
     ),
+    active_client_id: Optional[int] = Depends(get_active_client_id),
     db: Session = Depends(get_db),
 ):
     client_id = payload.client_id
-    active = get_active_client_id()
+    active = active_client_id
     if client_id is None and active is not None:
         # default new rules to the active client; explicit null in
         # cross-client mode creates a firm-wide rule
@@ -206,9 +208,10 @@ def update_rule(
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.CLIENT_MANAGE_TEAM)
     ),
+    active_client_id: Optional[int] = Depends(get_active_client_id),
     db: Session = Depends(get_db),
 ):
-    rule = _get_rule_scoped(db, rule_id, get_active_client_id())
+    rule = _get_rule_scoped(db, rule_id, active_client_id)
     for field_name in ("name", "description", "conditions", "actions", "enabled"):
         value = getattr(payload, field_name)
         if value is not None:
@@ -224,9 +227,10 @@ def delete_rule(
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.CLIENT_MANAGE_TEAM)
     ),
+    active_client_id: Optional[int] = Depends(get_active_client_id),
     db: Session = Depends(get_db),
 ):
-    rule = _get_rule_scoped(db, rule_id, get_active_client_id())
+    rule = _get_rule_scoped(db, rule_id, active_client_id)
     db.delete(rule)
     db.commit()
 
@@ -238,10 +242,11 @@ def list_runs(
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.NOTICE_VIEW)
     ),
+    active_client_id: Optional[int] = Depends(get_active_client_id),
     db: Session = Depends(get_db),
 ):
     stmt = select(WorkflowRun).order_by(WorkflowRun.created_at.desc()).limit(limit)
-    client_id = get_active_client_id()
+    client_id = active_client_id
     if client_id is not None:
         stmt = stmt.where(
             (WorkflowRun.client_id == client_id) | (WorkflowRun.client_id.is_(None))
@@ -258,12 +263,13 @@ def test_rule(
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.NOTICE_VIEW)
     ),
+    active_client_id: Optional[int] = Depends(get_active_client_id),
     db: Session = Depends(get_db),
 ):
     """Dry run: evaluates conditions only, executes nothing."""
-    rule = _get_rule_scoped(db, rule_id, get_active_client_id())
+    rule = _get_rule_scoped(db, rule_id, active_client_id)
     stmt = select(ComplianceNotice).where(ComplianceNotice.id == notice_id)
-    client_id = get_active_client_id()
+    client_id = active_client_id
     if client_id is not None:
         stmt = stmt.where(ComplianceNotice.client_id == client_id)
     notice = db.execute(stmt).scalar_one_or_none()

@@ -63,10 +63,15 @@ def test_notice_upload_links_document(db_as_app_runtime, client_a, mock_current_
     )
     db_as_app_runtime.add(n)
     db_as_app_runtime.commit()
+    # uuid filename: uq_documents_user_filename made the hardcoded "x.pdf"
+    # fail every re-run against a persistent local DB (CI never noticed
+    # because its database is always fresh).
+    import uuid
+    fname = f"upload-link-{uuid.uuid4().hex[:10]}.pdf"
     d = Document(
         user_id=mock_current_user.id,
-        filename="x.pdf",
-        original_filename="x.pdf",
+        filename=fname,
+        original_filename=fname,
         file_type="pdf",
         file_size=1000,
         notice_id=n.id,

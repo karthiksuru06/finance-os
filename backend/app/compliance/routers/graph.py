@@ -24,13 +24,15 @@ def knowledge_graph(
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.NOTICE_VIEW)
     ),
+    # Dependency, not a bare call: it needs the Request injected (None = cross-client mode)
+    active_client_id: int | None = Depends(get_active_client_id),
     db: Session = Depends(get_db),
 ):
     try:
         return build_graph(
             db,
             user_id=int(current_user.id),
-            client_id=get_active_client_id(),
+            client_id=active_client_id,
             max_notices=max_notices,
         )
     except SQLAlchemyError:

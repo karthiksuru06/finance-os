@@ -8,7 +8,7 @@ server-default fallback, rate-limited, scope-locked.
 import logging
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -98,11 +98,18 @@ def list_agents(
 @limiter.limit("10/minute")
 def copilot_chat(
     request: Request,
+    # slowapi injects X-RateLimit headers through this param; omitting it
+    # raises AFTER the handler runs and 500s an otherwise-successful turn.
+    response: Response,
     payload: CopilotChatRequest = Body(...),
     current_user: User = Depends(get_current_user),
     membership: ClientMembership = Depends(
         require_compliance_permission(CompliancePermission.NOTICE_VIEW)
     ),
+    # None in cross-client mode: tools then rely on the RLS cross-client
+    # policies instead of an explicit client filter, same as the rest of
+    # the platform.
+    active_client_id: Optional[int] = Depends(get_active_client_id),
     db: Session = Depends(get_db),
 ):
     if payload.messages[-1].role != "user":
@@ -111,10 +118,7 @@ def copilot_chat(
             detail="The last message must be from the user.",
         )
     cred = _require_credential(db, membership.client_id)
-    # None in cross-client mode: tools then rely on the RLS cross-client
-    # policies instead of an explicit client filter, same as the rest of
-    # the platform.
-    client_id = get_active_client_id()
+    client_id = active_client_id
     try:
         turn = copilot_service.run_copilot_turn(
             db,
