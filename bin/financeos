@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Finance OS CLI launcher.
+
+Runs the terminal client without an install step: put this directory on
+your PATH (or symlink this file), then `financeos login`. Requires only
+Python 3.8+ — no third-party packages.
+"""
+import os
+import sys
+
+# Make the backend package importable so `cli` resolves regardless of cwd.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_BACKEND = os.path.join(os.path.dirname(_HERE), "backend")
+if _BACKEND not in sys.path:
+    sys.path.insert(0, _BACKEND)
+
+from cli.__main__ import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

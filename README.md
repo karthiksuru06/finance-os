@@ -118,6 +118,33 @@ To use a hosted provider instead, set `FINANCEOS_LLM_PROVIDER=openai` (or `anthr
 
 ---
 
+## Terminal client (CLI)
+
+Finance OS ships a zero-dependency command-line client so the same data
+is one keystroke away without leaving the terminal. It needs only Python
+3.8+ — no `pip install`.
+
+```bash
+# put the launcher on your PATH (or symlink it)
+export PATH="$PWD/bin:$PATH"
+
+financeos login                      # prompts for email/password (+ MFA if enrolled)
+financeos status                     # command-center: exposure, deadline radar, risk mix
+financeos notices --status received  # filterable notices table
+financeos notice 22                  # one notice in full
+financeos deadlines                  # soonest-first deadline list
+financeos search "fake invoicing" --mode semantic
+financeos ask "which GST notices are due this week?" --agent gst
+financeos calendar export -o deadlines.ics
+financeos web /dashboard/compliance  # open the matching web page
+```
+
+Point it at a non-default server with `financeos login --url https://…`
+or the `FINANCEOS_URL` env var. The session (tokens + active client) is
+stored at `~/.config/financeos/session.json` with `0600` permissions;
+`financeos logout` clears it. Output is colourised on a TTY and plain
+when piped (honours `NO_COLOR`). Run `financeos --help` for everything.
+
 ## How each feature works
 
 ### Command Center (`/dashboard`)
