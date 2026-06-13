@@ -107,7 +107,14 @@ def inr(value) -> str:
     if amt >= Decimal("10000000"):
         out = f"₹{amt / Decimal('10000000'):.2f} Cr"
     elif amt >= Decimal("100000"):
-        out = f"₹{amt / Decimal('100000'):.1f} L"
+        # Guard the rounding seam: a value a rupee under a crore rounds to
+        # "100.0 L" — an impossible unit — so promote it to crore.
+        lakhs = f"{amt / Decimal('100000'):.1f}"
+        out = (
+            f"₹{amt / Decimal('10000000'):.2f} Cr"
+            if lakhs == "100.0"
+            else f"₹{lakhs} L"
+        )
     else:
         out = f"₹{amt:,.0f}"
     return f"-{out}" if neg else out
@@ -116,13 +123,23 @@ def inr(value) -> str:
 # ── table ──────────────────────────────────────────────────────────
 
 def _visible_len(s: str) -> int:
-    """Length ignoring ANSI escape sequences."""
-    out, i = 0, 0
-    while i < len(s):
+    """Length ignoring ANSI escape sequences.
+
+    Handles any CSI sequence (ESC [ … final-byte), not just SGR colour
+    (…m): a stray ESC or a non-`m` escape like ESC[2K must not swallow
+    the rest of the string and corrupt table-column alignment.
+    """
+    out, i, n = 0, 0, len(s)
+    while i < n:
         if s[i] == "\033":
-            while i < len(s) and s[i] != "m":
-                i += 1
             i += 1
+            if i < n and s[i] == "[":
+                i += 1
+                # consume parameter/intermediate bytes up to the final byte
+                while i < n and not ("\x40" <= s[i] <= "\x7e"):
+                    i += 1
+                i += 1  # consume the final byte
+            # lone ESC or non-CSI escape: skip just the ESC, keep the rest
             continue
         out += 1
         i += 1

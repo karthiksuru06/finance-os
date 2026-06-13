@@ -47,9 +47,16 @@ _CSV_FORMULA_LEADERS = ("=", "+", "-", "@", "\t", "\r")
 
 
 def _csv_safe(value):
-    """Neutralise spreadsheet formula injection in a single cell value."""
-    if isinstance(value, str) and value and value[0] in _CSV_FORMULA_LEADERS:
-        return "'" + value
+    """Neutralise spreadsheet formula injection in a single cell value.
+
+    Stringify first so numeric cells are covered too — a negative
+    liability (Decimal("-150000")) renders as "-150000", and a leading
+    "-" is a formula leader, so the financial columns this export exists
+    for must pass through the same guard.
+    """
+    s = "" if value is None else str(value)
+    if s and s[0] in _CSV_FORMULA_LEADERS:
+        return "'" + s
     return value
 
 

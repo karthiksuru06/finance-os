@@ -85,13 +85,22 @@ class Session:
             os.chmod(d, 0o700)
         except OSError:
             pass
-        # write to a temp file then rename so a crash never leaves a
-        # half-written session, and create it 0600 from the start.
-        tmp = SESSION_PATH.with_suffix(".tmp")
-        fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(self._d, fh, indent=2)
-        os.replace(tmp, SESSION_PATH)
+        # write to a per-process temp file then rename so a crash never
+        # leaves a half-written session and two concurrent invocations
+        # don't truncate each other's temp file. Created 0600 from the start.
+        tmp = SESSION_PATH.with_name(f"session.{os.getpid()}.tmp")
+        try:
+            fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(self._d, fh, indent=2)
+            os.replace(tmp, SESSION_PATH)
+        except BaseException:
+            # don't litter a stray temp file if the write/rename fails
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            raise
 
     def clear(self) -> None:
         self._d = {}

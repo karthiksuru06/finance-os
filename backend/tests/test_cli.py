@@ -17,13 +17,24 @@ from cli.session import Session
 @pytest.mark.parametrize("value,expected", [
     (0, "₹0"),
     (35000, "₹35,000"),
+    (99999, "₹99,999"),
+    (100000, "₹1.0 L"),
     (747400, "₹7.5 L"),
     (10000000, "₹1.00 Cr"),
     (26847600, "₹2.68 Cr"),
+    # rounding seam: a value just under a crore must not show "100.0 L"
+    (9999999, "₹1.00 Cr"),
+    (9999950, "₹1.00 Cr"),
     (None, "—"),
 ])
 def test_inr(value, expected):
     assert render.inr(value) == expected
+
+
+def test_inr_no_impossible_lakh_unit():
+    # nothing in the lakh band may ever render the impossible "100.0 L"
+    for v in range(9_990_000, 10_000_001, 1000):
+        assert render.inr(v) != "₹100.0 L"
 
 
 def test_inr_negative():
@@ -40,6 +51,16 @@ def test_visible_len_ignores_ansi():
     plain = "Critical"
     coloured = f"\033[38;5;203m{plain}\033[0m"
     assert render._visible_len(coloured) == len(plain)
+
+
+@pytest.mark.parametrize("s,expected", [
+    ("\033[2KGST", 3),           # non-SGR CSI (clear-line) must not eat the tail
+    ("a\033b", 2),               # lone ESC: skip only the ESC
+    ("\033[1A\033[2Kxy", 2),     # multiple CSI sequences
+    ("plain", 5),
+])
+def test_visible_len_malformed_ansi(s, expected):
+    assert render._visible_len(s) == expected
 
 
 def test_bar_clamps_to_width():

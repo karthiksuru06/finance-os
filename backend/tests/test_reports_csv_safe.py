@@ -21,6 +21,15 @@ def test_non_string_passes_through():
     assert _csv_safe(None) is None
 
 
+def test_negative_numeric_is_quoted():
+    # a negative liability (Decimal) stringifies to "-150000"; the leading
+    # "-" is a formula leader, so it must be neutralised too.
+    from decimal import Decimal
+
+    assert _csv_safe(Decimal("-150000")) == "'-150000"
+    assert _csv_safe(-42) == "'-42"
+
+
 def test_stream_neutralises_injected_cell():
     payload = '=HYPERLINK("http://evil","x")'
     buf = _csv_stream(["notice_number"], [{"notice_number": payload}])

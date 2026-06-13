@@ -106,6 +106,8 @@ class ApiClient:
             )
         except ApiError:
             return False
+        if not isinstance(data, dict):
+            return False  # empty/204/non-JSON refresh body → treat as failure
         access = data.get("access_token")
         if not access:
             return False
