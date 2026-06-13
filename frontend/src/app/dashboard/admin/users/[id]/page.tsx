@@ -20,6 +20,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { adminApi, extractErrorMessage } from "@/lib/api";
 import { LoadingSpinner, Skeleton } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 import DeleteUserModal from "@/components/admin/DeleteUserModal";
 
 export const dynamic = "force-dynamic";
@@ -188,7 +189,7 @@ export default function AdminUserDetailPage() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <div className="lg:col-span-2 surface-card p-5">
+                    <div className="lg:col-span-2 ledger-panel p-5">
                         <Skeleton className="h-4 w-20 mb-3" />
                         {Array.from({ length: 8 }).map((_, i) => (
                             <div
@@ -204,7 +205,7 @@ export default function AdminUserDetailPage() {
                         ))}
                     </div>
 
-                    <div className="surface-card p-5 space-y-4">
+                    <div className="ledger-panel p-5 space-y-4">
                         <Skeleton className="h-4 w-20" />
                         <Skeleton className="h-[58px] w-full" />
                         <Skeleton className="h-9 w-full" />
@@ -250,31 +251,25 @@ export default function AdminUserDetailPage() {
                 </Link>
             </div>
 
-            <header className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-md bg-[var(--accent)] flex items-center justify-center text-[16px] font-semibold text-[var(--accent-contrast)] shrink-0 shadow-sm">
-                    {(u.full_name || u.username || u.email).charAt(0).toUpperCase()}
-                </div>
-                <div className="flex-1 min-w-0">
-                    <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)] truncate">
-                        {u.full_name || u.username}
-                    </h1>
-                    <p className="text-[13px] text-[var(--text-muted)] mt-1 truncate">
-                        {u.email}
-                    </p>
-                </div>
-                <span
-                    className={`px-2 py-1 rounded text-xs font-medium ${
-                        u.is_active
-                            ? "bg-[var(--success-soft)] text-[var(--success)]"
-                            : "bg-[var(--danger-soft)] text-[var(--danger)]"
-                    }`}
-                >
-                    {u.is_active ? "Active" : "Inactive"}
-                </span>
-            </header>
+            <PageHeader
+                kicker="Admin / Users"
+                title={u.full_name || u.username}
+                subtitle={u.email}
+                actions={
+                    <span
+                        className={`px-2 py-1 rounded text-xs font-medium ${
+                            u.is_active
+                                ? "bg-[var(--success-soft)] text-[var(--success)]"
+                                : "bg-[var(--danger-soft)] text-[var(--danger)]"
+                        }`}
+                    >
+                        {u.is_active ? "Active" : "Inactive"}
+                    </span>
+                }
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2 surface-card p-5">
+                <div className="lg:col-span-2 ledger-panel p-5">
                     <h2 className="text-[14px] font-semibold tracking-tight text-[var(--text-primary)] mb-3">
                         Profile
                     </h2>
@@ -302,21 +297,33 @@ export default function AdminUserDetailPage() {
                     <MetaRow
                         icon={FiClock}
                         label="Joined"
-                        value={formatDate(u.created_at)}
+                        value={
+                            <span className="font-mono tabular-nums">
+                                {formatDate(u.created_at)}
+                            </span>
+                        }
                     />
                     <MetaRow
                         icon={FiClock}
                         label="Last updated"
-                        value={formatDate(u.updated_at)}
+                        value={
+                            <span className="font-mono tabular-nums">
+                                {formatDate(u.updated_at)}
+                            </span>
+                        }
                     />
                     <MetaRow
                         icon={FiClock}
                         label="Last login"
-                        value={formatDate(u.last_login)}
+                        value={
+                            <span className="font-mono tabular-nums">
+                                {formatDate(u.last_login)}
+                            </span>
+                        }
                     />
                 </div>
 
-                <div className="surface-card p-5 space-y-4">
+                <div className="ledger-panel p-5 space-y-4">
                     <h2 className="text-[14px] font-semibold tracking-tight text-[var(--text-primary)]">
                         Actions
                     </h2>
@@ -419,7 +426,7 @@ export default function AdminUserDetailPage() {
                         </Link>
                     )}
                 </div>
-                <div className="surface-card overflow-hidden">
+                <div className="ledger-panel overflow-hidden">
                     {auditQuery.isLoading ? (
                         <div className="flex items-center justify-center py-8">
                             <LoadingSpinner />
@@ -446,7 +453,7 @@ export default function AdminUserDetailPage() {
                                                 </span>
                                             )}
                                         </p>
-                                        <span className="text-[11px] text-[var(--text-subtle)] tabular-nums">
+                                        <span className="text-[11px] text-[var(--text-subtle)] font-mono tabular-nums">
                                             {formatDate(item.created_at)}
                                         </span>
                                     </div>

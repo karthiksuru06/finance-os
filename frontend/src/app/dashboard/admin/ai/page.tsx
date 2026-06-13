@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { FiCheck, FiCpu, FiTrash2, FiX, FiZap } from "react-icons/fi";
 
 import { aiApi } from "@/lib/api/ai";
+import { PageHeader } from "@/components/ui/PageHeader";
 import {
     DEFAULT_MODEL,
     PROVIDER_LABEL,
@@ -137,30 +138,25 @@ export default function AISettingsPage() {
 
     return (
         <div className="space-y-6 max-w-2xl">
-            <header>
-                <p className="microtype mb-2">Settings</p>
-                <h1 className="text-[24px] font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
-                    <FiCpu className="w-5 h-5 text-[var(--accent)]" />
-                    AI assistant
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)] mt-2 max-w-prose">
-                    AI summaries, extraction, and drafts work out of the box
-                    using Finance OS&apos;s built-in provider. Optionally connect
-                    your own Anthropic Claude or Google Gemini API key to run on
-                    your account instead. Either way, Finance OS uses it only for
-                    compliance, notice, and invoice work; anything outside that
-                    scope is refused.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Admin / AI"
+                title={
+                    <span className="flex items-center gap-2">
+                        <FiCpu className="w-5 h-5 text-[var(--accent)]" />
+                        AI assistant
+                    </span>
+                }
+                subtitle="AI summaries, extraction, and drafts work out of the box using Finance OS's built-in provider. Optionally connect your own Anthropic Claude or Google Gemini API key to run on your account instead. Either way, Finance OS uses it only for compliance, notice, and invoice work; anything outside that scope is refused."
+            />
 
             {isLoading ? (
-                <div className="surface-card p-6">
+                <div className="ledger-panel p-6">
                     <div className="h-4 w-32 bg-[var(--bg-hover)] animate-pulse rounded" />
                 </div>
             ) : (
                 <>
                     {cred && (
-                        <div className="surface-card p-4 flex items-center justify-between gap-3">
+                        <div className="ledger-panel p-4 flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 <div className="w-9 h-9 rounded-md bg-[var(--success-soft)] flex items-center justify-center shrink-0">
                                     <FiCheck className="w-4 h-4 text-[var(--success)]" />
@@ -169,7 +165,7 @@ export default function AISettingsPage() {
                                     <p className="text-[13.5px] font-medium text-[var(--text-primary)]">
                                         Connected to {PROVIDER_LABEL[cred.provider as AIProvider]}
                                     </p>
-                                    <p className="text-[11.5px] text-[var(--text-muted)] font-mono mt-0.5">
+                                    <p className="text-[11.5px] text-[var(--text-muted)] font-mono tabular-nums mt-0.5">
                                         {cred.model}
                                         {cred.last_used_at && (
                                             <>
@@ -200,7 +196,7 @@ export default function AISettingsPage() {
                         </div>
                     )}
 
-                    <div className="surface-card p-6 space-y-5">
+                    <div className="ledger-panel p-6 space-y-5">
                         <h2 className="microtype">
                             {cred ? "Replace credential" : "Connect a provider"}
                         </h2>
@@ -319,7 +315,7 @@ export default function AISettingsPage() {
                                         <FiCheck className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                                         <span>
                                             Key works. Round-trip{" "}
-                                            <span className="font-mono">
+                                            <span className="font-mono tabular-nums">
                                                 {testStatus.latency_ms} ms
                                             </span>
                                             .

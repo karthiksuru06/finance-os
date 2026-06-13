@@ -14,6 +14,7 @@ import {
 } from "react-icons/fi";
 
 import { oauthApi } from "@/lib/api";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ function SectionCard({
     children: React.ReactNode;
 }) {
     return (
-        <section className="surface-card p-6">
+        <section className="ledger-panel p-6">
             <div className="flex items-start gap-3 mb-4">
                 <span className="w-8 h-8 rounded-md bg-[var(--accent-soft)] flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4 text-[var(--accent)]" />
@@ -97,15 +98,11 @@ export default function SecurityPage() {
 
     return (
         <div className="space-y-6">
-            <header>
-                <p className="microtype mb-2">Admin</p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
-                    Security
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)] mt-1.5">
-                    Authentication policies, sign-in providers, and account hardening.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Admin / Security"
+                title="Security"
+                subtitle="Authentication policies, sign-in providers, and account hardening."
+            />
 
             <SectionCard
                 title="Password policy"

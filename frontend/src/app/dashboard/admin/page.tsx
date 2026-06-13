@@ -314,7 +314,7 @@ export default function AdminOverviewPage() {
                                         {item.user_id != null && (
                                             <Link
                                                 href={`/dashboard/admin/users/${item.user_id}`}
-                                                className="text-[11.5px] text-[var(--accent)] hover:text-[var(--accent-strong)] transition-colors cursor-pointer"
+                                                className="text-[11.5px] text-[var(--accent)] hover:text-[var(--accent-strong)] transition-colors cursor-pointer font-mono tabular-nums"
                                             >
                                                 user #{item.user_id}
                                             </Link>

@@ -6,14 +6,13 @@ import {
     FiCheck,
     FiChevronLeft,
     FiChevronRight,
-    FiClock,
-    FiMail,
     FiSearch,
     FiX,
 } from "react-icons/fi";
 
 import { adminApi, extractErrorMessage } from "@/lib/api";
 import { Skeleton } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -35,28 +34,6 @@ interface EarlyAccessStats {
     approved: number;
     rejected: number;
     total: number;
-}
-
-function StatCard({
-    label,
-    value,
-    icon: Icon,
-}: {
-    label: string;
-    value: number | string;
-    icon: React.ComponentType<{ className?: string }>;
-}) {
-    return (
-        <div className="surface-card p-5">
-            <div className="flex items-center gap-3 mb-2">
-                <Icon className="w-4 h-4 text-[var(--text-muted)]" />
-                <p className="microtype text-[var(--text-muted)]">{label}</p>
-            </div>
-            <p className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
-                {value}
-            </p>
-        </div>
-    );
 }
 
 export default function EarlyAccessPage() {
@@ -151,24 +128,21 @@ export default function EarlyAccessPage() {
 
     return (
         <div className="space-y-6">
-            <header>
-                <p className="microtype mb-2">Admin</p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
-                    Early access
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)] mt-1.5">
-                    Review pending invitation requests and approve qualified members.
-                </p>
-            </header>
-
-            {eaStats && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <StatCard label="Total" value={eaStats.total} icon={FiMail} />
-                    <StatCard label="Pending" value={eaStats.pending} icon={FiClock} />
-                    <StatCard label="Approved" value={eaStats.approved} icon={FiCheck} />
-                    <StatCard label="Rejected" value={eaStats.rejected} icon={FiX} />
-                </div>
-            )}
+            <PageHeader
+                kicker="Admin / Early access"
+                title="Early access"
+                subtitle="Review pending invitation requests and approve qualified members."
+                stats={
+                    eaStats
+                        ? [
+                              { label: "total", value: eaStats.total },
+                              { label: "pending", value: eaStats.pending, tone: "warning" },
+                              { label: "approved", value: eaStats.approved, tone: "success" },
+                              { label: "rejected", value: eaStats.rejected, tone: "danger" },
+                          ]
+                        : undefined
+                }
+            />
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                 <div className="flex items-center gap-1 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-md p-0.5">
@@ -210,49 +184,38 @@ export default function EarlyAccessPage() {
                     className="space-y-6"
                 >
                     <span className="sr-only">Loading early access requests</span>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        {Array.from({ length: 4 }).map((_, i) => (
-                            <div key={i} className="surface-card p-5">
-                                <Skeleton className="h-4 w-20 mb-3" />
-                                <Skeleton className="h-7 w-12" />
-                            </div>
-                        ))}
-                    </div>
-                    <div className="surface-card overflow-x-auto">
-                        <table className="w-full min-w-[800px]">
+                    <div className="ledger-panel overflow-x-auto">
+                        <table className="ledger-table w-full min-w-[800px]">
                             <thead>
-                                <tr className="border-b border-[var(--border-default)]">
-                                    <th className="text-left px-4 py-3 microtype">Applicant</th>
-                                    <th className="text-left px-4 py-3 microtype">Company</th>
-                                    <th className="text-left px-4 py-3 microtype">Reason</th>
-                                    <th className="text-left px-4 py-3 microtype">Status</th>
-                                    <th className="text-left px-4 py-3 microtype">Submitted</th>
-                                    <th className="text-left px-4 py-3 microtype">Actions</th>
+                                <tr>
+                                    <th className="text-left">Applicant</th>
+                                    <th className="text-left">Company</th>
+                                    <th className="text-left">Reason</th>
+                                    <th className="text-left">Status</th>
+                                    <th className="text-left">Submitted</th>
+                                    <th className="text-left">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {Array.from({ length: 6 }).map((_, i) => (
-                                    <tr
-                                        key={i}
-                                        className="border-b border-[var(--border-subtle)] last:border-0"
-                                    >
-                                        <td className="px-4 py-3">
+                                    <tr key={i}>
+                                        <td>
                                             <Skeleton className="h-[13px] w-32 mb-1.5" />
                                             <Skeleton className="h-[11.5px] w-40" />
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td>
                                             <Skeleton className="h-[12px] w-24" />
                                         </td>
-                                        <td className="px-4 py-3 max-w-[220px]">
+                                        <td className="max-w-[220px]">
                                             <Skeleton className="h-[12px] w-44" />
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td>
                                             <Skeleton className="h-[18px] w-16 rounded" />
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td>
                                             <Skeleton className="h-[11.5px] w-20" />
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td>
                                             <Skeleton className="h-7 w-16 rounded" />
                                         </td>
                                     </tr>
@@ -263,34 +226,31 @@ export default function EarlyAccessPage() {
                 </div>
             ) : (
                 <>
-                    <div className="surface-card overflow-x-auto">
-                        <table className="w-full min-w-[800px]">
+                    <div className="ledger-panel overflow-x-auto">
+                        <table className="ledger-table w-full min-w-[800px]">
                             <thead>
-                                <tr className="border-b border-[var(--border-default)]">
-                                    <th className="text-left px-4 py-3 microtype">Applicant</th>
-                                    <th className="text-left px-4 py-3 microtype">Company</th>
-                                    <th className="text-left px-4 py-3 microtype">Reason</th>
-                                    <th className="text-left px-4 py-3 microtype">Status</th>
-                                    <th className="text-left px-4 py-3 microtype">Submitted</th>
-                                    <th className="text-left px-4 py-3 microtype">Actions</th>
+                                <tr>
+                                    <th className="text-left">Applicant</th>
+                                    <th className="text-left">Company</th>
+                                    <th className="text-left">Reason</th>
+                                    <th className="text-left">Status</th>
+                                    <th className="text-left">Submitted</th>
+                                    <th className="text-left">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {items.map((item) => (
-                                    <tr
-                                        key={item.id}
-                                        className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)]"
-                                    >
-                                        <td className="px-4 py-3">
+                                    <tr key={item.id}>
+                                        <td>
                                             <p className="text-[13px] text-[var(--text-primary)]">{item.full_name}</p>
-                                            <p className="text-[11.5px] text-[var(--text-muted)]">{item.email}</p>
+                                            <p className="text-[11.5px] text-[var(--text-muted)] font-mono tabular-nums">{item.email}</p>
                                         </td>
-                                        <td className="px-4 py-3 text-[12px] text-[var(--text-muted)]">
+                                        <td className="text-[12px] text-[var(--text-muted)]">
                                             {item.company || (
                                                 <span className="text-[var(--text-disabled)]">None</span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 max-w-[220px]">
+                                        <td className="max-w-[220px]">
                                             <p
                                                 className="text-[12px] text-[var(--text-muted)] truncate"
                                                 title={item.reason || ""}
@@ -300,7 +260,7 @@ export default function EarlyAccessPage() {
                                                 )}
                                             </p>
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td>
                                             <span
                                                 className={`px-2 py-0.5 rounded text-[11px] font-medium ${
                                                     item.status === "pending"
@@ -313,14 +273,14 @@ export default function EarlyAccessPage() {
                                                 {item.status}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 text-[11.5px] text-[var(--text-muted)]">
+                                        <td className="text-[11.5px] text-[var(--text-muted)] font-mono tabular-nums">
                                             {new Date(item.created_at).toLocaleDateString("en-IN", {
                                                 day: "numeric",
                                                 month: "short",
                                                 year: "numeric",
                                             })}
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td>
                                             {item.status === "pending" ? (
                                                 reviewingId === item.id ? (
                                                     <div className="flex items-center gap-2">

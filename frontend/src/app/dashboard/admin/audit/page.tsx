@@ -14,6 +14,7 @@ import {
 
 import { adminApi } from "@/lib/api";
 import { LoadingSpinner } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -145,17 +146,19 @@ export default function AdminAuditPage() {
 
     return (
         <div className="space-y-6">
-            <header>
-                <p className="microtype mb-2">Admin</p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
-                    Audit log
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)] mt-1.5">
-                    Immutable activity trail. {total.toLocaleString()} entries match the current filters.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Admin / Audit"
+                title="Audit log"
+                subtitle="Immutable activity trail."
+                stats={[
+                    {
+                        label: "matching entries",
+                        value: total.toLocaleString(),
+                    },
+                ]}
+            />
 
-            <div className="surface-card p-4 space-y-3">
+            <div className="ledger-panel p-4 space-y-3">
                 <div className="flex items-center gap-2">
                     <FiFilter className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                     <p className="microtype text-[var(--text-muted)]">Filters</p>
@@ -237,25 +240,15 @@ export default function AdminAuditPage() {
                     </p>
                 </div>
             ) : (
-                <div className="surface-card overflow-x-auto">
-                    <table className="w-full min-w-[820px]">
+                <div className="ledger-panel overflow-x-auto">
+                    <table className="ledger-table w-full min-w-[820px]">
                         <thead>
-                            <tr className="border-b border-[var(--border-default)] bg-[var(--bg-muted)]">
-                                <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                    Timestamp
-                                </th>
-                                <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                    User
-                                </th>
-                                <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                    Action
-                                </th>
-                                <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                    Resource
-                                </th>
-                                <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                    Details
-                                </th>
+                            <tr>
+                                <th className="text-left">Timestamp</th>
+                                <th className="text-left">User</th>
+                                <th className="text-left">Action</th>
+                                <th className="text-left">Resource</th>
+                                <th className="text-left">Details</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -264,20 +257,17 @@ export default function AdminAuditPage() {
                                     ? JSON.stringify(item.details)
                                     : "";
                                 return (
-                                    <tr
-                                        key={item.id}
-                                        className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--bg-hover)] transition-colors"
-                                    >
-                                        <td className="px-4 py-3 align-top">
-                                            <span className="text-[12px] text-[var(--text-muted)] tabular-nums whitespace-nowrap">
+                                    <tr key={item.id}>
+                                        <td className="align-top">
+                                            <span className="text-[12px] text-[var(--text-muted)] font-mono tabular-nums whitespace-nowrap">
                                                 {formatTimestamp(item.created_at)}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 align-top">
+                                        <td className="align-top">
                                             {item.user_id != null ? (
                                                 <Link
                                                     href={`/dashboard/admin/users/${item.user_id}`}
-                                                    className="text-[12.5px] text-[var(--accent)] hover:text-[var(--accent-strong)] transition-colors cursor-pointer tabular-nums"
+                                                    className="text-[12.5px] text-[var(--accent)] hover:text-[var(--accent-strong)] transition-colors cursor-pointer font-mono tabular-nums"
                                                 >
                                                     #{item.user_id}
                                                 </Link>
@@ -287,18 +277,18 @@ export default function AdminAuditPage() {
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 align-top">
+                                        <td className="align-top">
                                             <span className="text-[12.5px] text-[var(--text-primary)] font-medium capitalize">
                                                 {item.action.replace(/_/g, " ")}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 align-top">
+                                        <td className="align-top">
                                             <span className="text-[12.5px] text-[var(--text-secondary)]">
                                                 {item.resource_type ? (
                                                     <>
                                                         {item.resource_type}
                                                         {item.resource_id != null && (
-                                                            <span className="text-[var(--text-muted)] ml-1 tabular-nums">
+                                                            <span className="text-[var(--text-muted)] ml-1 font-mono tabular-nums">
                                                                 #{item.resource_id}
                                                             </span>
                                                         )}
@@ -310,7 +300,7 @@ export default function AdminAuditPage() {
                                                 )}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 align-top max-w-[420px]">
+                                        <td className="align-top max-w-[420px]">
                                             {detailsStr ? (
                                                 (() => {
                                                     const isExpanded = expandedId === item.id;

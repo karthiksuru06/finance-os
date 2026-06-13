@@ -14,6 +14,7 @@ import { complianceApi } from "@/lib/api/compliance";
 import { useCurrentClient } from "@/stores/currentClientStore";
 import type { ClientDetail } from "@/types/compliance";
 import { LoadingSpinner } from "@/components";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ function SectionCard({
     children: React.ReactNode;
 }) {
     return (
-        <section className="surface-card p-6">
+        <section className="ledger-panel p-6">
             <div className="flex items-start gap-3 mb-4">
                 <span className="w-8 h-8 rounded-md bg-[var(--accent-soft)] flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4 text-[var(--accent)]" />
@@ -79,15 +80,11 @@ export default function OrganizationPage() {
 
     return (
         <div className="space-y-6">
-            <header>
-                <p className="microtype mb-2">Admin</p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
-                    Organization
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)] mt-1.5">
-                    Tenant identity, retention policy, and operational defaults.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Admin / Organization"
+                title="Organization"
+                subtitle="Tenant identity, retention policy, and operational defaults."
+            />
 
             <SectionCard
                 title="Identity"
@@ -128,7 +125,7 @@ export default function OrganizationPage() {
                                     {gstins.length > 0 && (
                                         <div>
                                             <p className="microtype mb-1">GSTIN</p>
-                                            <p className="text-[var(--text-primary)] font-mono text-[12px]">
+                                            <p className="text-[var(--text-primary)] font-mono tabular-nums text-[12px]">
                                                 {gstins[0].value}
                                                 {gstins.length > 1 && (
                                                     <span className="text-[var(--text-muted)] ml-1.5">
@@ -141,7 +138,7 @@ export default function OrganizationPage() {
                                     {pans.length > 0 && (
                                         <div>
                                             <p className="microtype mb-1">PAN</p>
-                                            <p className="text-[var(--text-primary)] font-mono text-[12px]">
+                                            <p className="text-[var(--text-primary)] font-mono tabular-nums text-[12px]">
                                                 {pans[0].value}
                                             </p>
                                         </div>

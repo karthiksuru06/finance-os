@@ -117,7 +117,7 @@ const UserRow = React.memo(function UserRow({
                 </span>
             </td>
             <td>
-                <span className="text-xs text-[var(--text-muted)] font-mono">
+                <span className="text-xs text-[var(--text-muted)] font-mono tabular-nums">
                     {new Date(u.created_at).toLocaleDateString("en-IN", {
                         day: "numeric",
                         month: "short",
@@ -225,15 +225,11 @@ export default function AdminUsersPage() {
                 aria-live="polite"
             >
                 <span className="sr-only">Loading users</span>
-                <header>
-                    <p className="microtype mb-2">Admin</p>
-                    <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
-                        Users
-                    </h1>
-                    <p className="text-[13px] text-[var(--text-muted)] mt-1.5">
-                        Click a row for details.
-                    </p>
-                </header>
+                <PageHeader
+                    kicker="Admin / Users"
+                    title="Users"
+                    subtitle="Click a row for details."
+                />
 
                 <div className="flex items-center gap-3">
                     <div className="relative flex-1 max-w-sm">
@@ -273,15 +269,17 @@ export default function AdminUsersPage() {
 
     return (
         <div className="space-y-6">
-            <header>
-                <p className="microtype mb-2">Admin</p>
-                <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text-primary)]">
-                    Users
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)] mt-1.5">
-                    {total} {total === 1 ? "member" : "members"}. Click a row for details.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Admin / Users"
+                title="Users"
+                subtitle="Click a row for details."
+                stats={[
+                    {
+                        label: total === 1 ? "member" : "members",
+                        value: total,
+                    },
+                ]}
+            />
 
             <div className="flex items-center gap-3">
                 <div className="relative flex-1 max-w-sm">
@@ -297,31 +295,17 @@ export default function AdminUsersPage() {
                 </div>
             </div>
 
-            <div className="surface-card overflow-x-auto">
-                <table className="w-full min-w-[720px]">
+            <div className="ledger-panel overflow-x-auto">
+                <table className="ledger-table w-full min-w-[720px]">
                     <thead>
-                        <tr className="border-b border-[var(--border-default)] bg-[var(--bg-muted)]">
-                            <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                User
-                            </th>
-                            <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                Role
-                            </th>
-                            <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                Status
-                            </th>
-                            <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                Provider
-                            </th>
-                            <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                Docs
-                            </th>
-                            <th className="text-left px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                Joined
-                            </th>
-                            <th className="text-right px-4 py-3 microtype text-[var(--text-muted)] font-medium">
-                                Actions
-                            </th>
+                        <tr>
+                            <th className="text-left">User</th>
+                            <th className="text-left">Role</th>
+                            <th className="text-left">Status</th>
+                            <th className="text-left">Provider</th>
+                            <th className="text-left">Docs</th>
+                            <th className="text-left">Joined</th>
+                            <th className="text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody>

@@ -356,6 +356,43 @@ export function FinanceOSLanding() {
                 ))}
             </section>
 
+            {/* ── Terminal / CLI ──────────────────────────────────── */}
+            <section className="border-t border-[var(--ink-border)] py-20">
+                <div className="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-12 items-center">
+                    <motion.div {...fadeUp}>
+                        <p className="font-mono text-[11.5px] tracking-[0.14em] text-[var(--ink-accent)]">NO BROWSER REQUIRED</p>
+                        <h2 className="landing-display mt-3 text-[34px] sm:text-[42px] leading-tight">
+                            Lives in your <em className="italic">terminal</em>, too
+                        </h2>
+                        <p className="mt-4 text-[14px] leading-relaxed text-[var(--ink-text-dim)] max-w-lg">
+                            A zero-dependency CLI ships in the box. Check exposure, triage
+                            deadlines, search notices and ask the copilot without leaving the
+                            shell — the same data, one keystroke away.
+                        </p>
+                        <p className="mt-5 font-mono text-[12px] text-[var(--ink-text-dim)]">
+                            <span className="text-[var(--ink-accent)]">$</span> pip&nbsp;install&nbsp;nothing&nbsp;&nbsp;<span className="text-[var(--ink-text-faint)]"># stdlib only</span>
+                        </p>
+                    </motion.div>
+                    <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }}
+                        className="rounded-xl border border-[var(--ink-border)] bg-[var(--ink-1)] overflow-hidden shadow-2xl">
+                        <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-[var(--ink-border)]">
+                            <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink-border)]" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink-border)]" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink-border)]" />
+                            <span className="ml-2 font-mono text-[10.5px] text-[var(--ink-text-faint)]">financeos — bash</span>
+                        </div>
+                        <div className="p-4 font-mono text-[12px] leading-[1.7] space-y-1">
+                            <p><span className="text-[var(--ink-accent)]">$</span> financeos status</p>
+                            <p className="text-[var(--ink-text-faint)]">// COMMAND CENTER · client #1</p>
+                            <p className="text-[var(--ink-text-dim)]">open notices&nbsp;&nbsp;<span className="text-[var(--ink-text)]">19</span></p>
+                            <p className="text-[var(--ink-text-dim)]">exposure&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-[var(--ink-accent)]">₹2.68 Cr</span></p>
+                            <p className="text-[var(--ink-text-dim)]">due ≤ 7d&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-[var(--ink-text)]">7</span></p>
+                            <p className="pt-1"><span className="text-[var(--ink-accent)]">$</span> financeos ask <span className="text-[var(--ink-text-faint)]">&quot;what&apos;s due this week?&quot;</span></p>
+                        </div>
+                    </motion.div>
+                </div>
+            </section>
+
             {/* ── Security ────────────────────────────────────────── */}
             <section id="security" className="border-y border-[var(--ink-border)] bg-[var(--ink-1)]/50 py-20">
                 <div className="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-12 items-center">
