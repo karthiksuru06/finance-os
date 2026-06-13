@@ -29,6 +29,7 @@ from app.compliance.dependencies import (
     require_compliance_permission,
 )
 from app.compliance.models.membership import ClientMembership
+from app.compliance.models.notice import ComplianceNotice
 from app.compliance.services.permission_registry import CompliancePermission
 from app.compliance.services.report_service import (
     generate_health_summary,
