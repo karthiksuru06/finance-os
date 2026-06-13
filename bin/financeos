@@ -9,7 +9,9 @@ import os
 import sys
 
 # Make the backend package importable so `cli` resolves regardless of cwd.
-_HERE = os.path.dirname(os.path.abspath(__file__))
+# realpath (not abspath) so a symlink on PATH — e.g. ~/.local/bin/financeos —
+# resolves back to the real launcher and finds the sibling backend/ package.
+_HERE = os.path.dirname(os.path.realpath(__file__))
 _BACKEND = os.path.join(os.path.dirname(_HERE), "backend")
 if _BACKEND not in sys.path:
     sys.path.insert(0, _BACKEND)
