@@ -40,13 +40,31 @@ from app.compliance.services.report_service import (
 from app.database import get_db
 
 
+# Leading characters a spreadsheet treats as the start of a formula. A cell
+# beginning with one of these is prefixed with a single quote so Excel /
+# LibreOffice render it as text instead of executing it (CSV injection).
+_CSV_FORMULA_LEADERS = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    """Neutralise spreadsheet formula injection in a single cell value."""
+    if isinstance(value, str) and value and value[0] in _CSV_FORMULA_LEADERS:
+        return "'" + value
+    return value
+
+
 def _csv_stream(headers: list[str], rows: list[dict]) -> io.StringIO:
-    """Build an in-memory CSV. Returns a StringIO ready for StreamingResponse."""
+    """Build an in-memory CSV. Returns a StringIO ready for StreamingResponse.
+
+    Every cell is passed through ``_csv_safe`` so a notice number, legal
+    section or other free-text field that happens to start with ``=`` etc.
+    cannot execute as a formula when the export is opened in Excel.
+    """
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=headers, extrasaction="ignore")
     writer.writeheader()
     for r in rows:
-        writer.writerow(r)
+        writer.writerow({k: _csv_safe(v) for k, v in r.items()})
     buf.seek(0)
     return buf
 

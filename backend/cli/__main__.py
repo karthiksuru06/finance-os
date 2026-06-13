@@ -35,8 +35,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("login", help="authenticate and store a session")
     sp.add_argument("--email")
-    sp.add_argument("--password", help="(prefer the interactive prompt)")
-    sp.add_argument("--code", help="MFA code, if enrolled")
+    # No --password / --code flags by design: command-line arguments are
+    # visible to other users via `ps`/`/proc`. The password is read from
+    # an interactive prompt, or for automation from the FINANCEOS_PASSWORD
+    # (and FINANCEOS_MFA_CODE) environment variables.
     sp.add_argument("--url", help="API base URL (default http://localhost:8010)")
     sp.set_defaults(fn=c.cmd_login)
 

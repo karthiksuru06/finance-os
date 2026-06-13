@@ -177,11 +177,17 @@ def compliance_score(
 
 
 def _ics_escape(value: str) -> str:
-    """RFC 5545 §3.3.11 TEXT escaping."""
+    """RFC 5545 §3.3.11 TEXT escaping.
+
+    A stray CR would terminate the content line early and let following
+    text be parsed as a new property (calendar injection), so CRs are
+    dropped outright rather than escaped.
+    """
     return (
         value.replace("\\", "\\\\")
         .replace(";", "\\;")
         .replace(",", "\\,")
+        .replace("\r", "")
         .replace("\n", "\\n")
     )
 

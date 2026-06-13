@@ -77,25 +77,18 @@ function ConnectInner() {
             </section>
 
             {active && active.status === "active" && (
-                <section
-                    className="
-                        rounded-md p-4
-                        bg-[var(--bg-elevated)] border border-[var(--border-default)]
-                    "
-                >
-                    <h3 className="microtype text-[var(--text-muted)] mb-2">
-                        Scanner status
-                    </h3>
+                <section className="ledger-panel p-4">
+                    <h3 className="kicker mb-2">Scanner status</h3>
                     <dl className="grid grid-cols-2 gap-3 text-[12.5px]">
                         <div>
                             <dt className="text-[var(--text-subtle)]">Cadence</dt>
-                            <dd className="text-[var(--text-primary)] font-mono">
+                            <dd className="text-[var(--text-primary)] font-mono tabular-nums">
                                 Every {active.cadence_minutes} minutes
                             </dd>
                         </div>
                         <div>
                             <dt className="text-[var(--text-subtle)]">Last scan</dt>
-                            <dd className="text-[var(--text-primary)] font-mono">
+                            <dd className="text-[var(--text-primary)] font-mono tabular-nums">
                                 {active.last_scan_at
                                     ? new Date(
                                           active.last_scan_at,

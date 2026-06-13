@@ -18,6 +18,14 @@ def test_escape_plain_text_unchanged():
     assert _ics_escape("GST/2026/DRC-7841") == "GST/2026/DRC-7841"
 
 
+def test_escape_strips_carriage_return():
+    # A stray CR must not survive — otherwise the content line could be
+    # split and following text parsed as a new ICS property (injection).
+    out = _ics_escape("notice\r\nATTACH:http://evil")
+    assert "\r" not in out
+    assert out == "notice\\nATTACH:http://evil"
+
+
 def test_fold_short_line_unchanged():
     line = "SUMMARY:short"
     assert _ics_fold(line) == line

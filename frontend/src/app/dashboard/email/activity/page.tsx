@@ -48,13 +48,7 @@ export default function ActivityPage() {
 
     if (credId === null) {
         return (
-            <div
-                className="
-                    rounded-md p-4
-                    bg-[var(--bg-elevated)] border border-[var(--border-default)]
-                    text-[13px] text-[var(--text-muted)]
-                "
-            >
+            <div className="ledger-panel p-4 text-[13px] text-[var(--text-muted)]">
                 No active Gmail credential.{" "}
                 <Link
                     href="/dashboard/email/connect"

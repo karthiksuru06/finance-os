@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import getpass
+import os
 import re
 import sys
 import webbrowser
@@ -60,7 +61,9 @@ def cmd_login(args, session: Session, api: ApiClient) -> int:
     if args.url:
         session.base_url = args.url
     email = args.email or input("Email: ").strip()
-    password = args.password or getpass.getpass("Password: ")
+    # Read the password interactively, or from an env var for automation —
+    # never from a command-line flag, which `ps` would expose to other users.
+    password = os.environ.get("FINANCEOS_PASSWORD") or getpass.getpass("Password: ")
     try:
         data = api.post(
             "/api/auth/login",
@@ -72,7 +75,7 @@ def cmd_login(args, session: Session, api: ApiClient) -> int:
         return 1
 
     if data.get("mfa_required"):
-        code = (args.code or input("MFA code: ")).strip()
+        code = (os.environ.get("FINANCEOS_MFA_CODE") or input("MFA code: ")).strip()
         try:
             data = api.post(
                 "/api/auth/mfa/verify",
@@ -388,9 +391,17 @@ def cmd_calendar(args, session: Session, api: ApiClient) -> int:
 # ── web ────────────────────────────────────────────────────────────
 
 def cmd_web(args, session: Session, api: ApiClient) -> int:
+    if not session.base_url.startswith(("http://", "https://")):
+        r.error("session server URL is not http(s) — run `financeos login --url`")
+        return 1
     url = session.base_url.replace("8010", "3010")
     path = args.path or "/dashboard"
-    full = url + (path if path.startswith("/") else "/" + path)
+    # Reject protocol-relative ("//host") or non-rooted paths so a crafted
+    # path can't redirect the browser to another origin.
+    if not path.startswith("/") or path.startswith("//"):
+        r.error("path must start with a single '/'")
+        return 1
+    full = url + path
     r.ok(f"opening {full}")
     try:
         webbrowser.open(full)

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { PageHeader } from "@/components/ui/PageHeader";
 import EnrollMfaModal from "@/components/admin/EnrollMfaModal";
 import DisableMfaModal from "@/components/admin/DisableMfaModal";
 import {
@@ -63,17 +64,25 @@ export default function ProfilePage() {
 
     return (
         <div className="px-6 py-8 max-w-4xl mx-auto">
-            <header className="mb-8">
-                <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
-                    Profile
-                </h1>
-                <p className="text-[13px] text-[var(--text-muted)] mt-1">
-                    Your account, email integration, and AI assistant — all in one place.
-                </p>
-            </header>
+            <PageHeader
+                kicker="Account"
+                title="Profile"
+                subtitle="Your account, email integration, and AI assistant — all in one place."
+                stats={[
+                    { label: "role", value: user?.role || "viewer", tone: "accent" },
+                    ...(user?.username
+                        ? [{ label: "username", value: user.username }]
+                        : []),
+                    {
+                        label: "2fa",
+                        value: mfaEnabled ? "on" : "off",
+                        tone: mfaEnabled ? ("success" as const) : ("default" as const),
+                    },
+                ]}
+            />
 
             {/* Account identity card */}
-            <section className="surface-card p-6 mb-6">
+            <section className="ledger-panel p-6 mb-6">
                 <div className="flex items-start gap-4">
                     <div
                         className="w-14 h-14 rounded-full bg-[var(--accent)] flex items-center justify-center text-[var(--accent-contrast)] font-semibold text-lg shrink-0 shadow-sm"
@@ -86,7 +95,7 @@ export default function ProfilePage() {
                             {user?.full_name || user?.username || "Signed in"}
                         </p>
                         {user?.email && (
-                            <p className="text-[13px] text-[var(--text-muted)] mt-0.5 truncate">
+                            <p className="text-[13px] font-mono text-[var(--text-muted)] mt-0.5 truncate">
                                 {user.email}
                             </p>
                         )}
@@ -107,7 +116,7 @@ export default function ProfilePage() {
             </section>
 
             {/* Two-factor authentication */}
-            <section className="surface-card p-6 mb-6">
+            <section className="ledger-panel p-6 mb-6">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3 min-w-0">
                         <span className="w-8 h-8 rounded-md bg-[var(--accent-soft)] flex items-center justify-center shrink-0">
@@ -182,7 +191,7 @@ export default function ProfilePage() {
                         >
                             <div className="flex items-start gap-4">
                                 <span className="w-10 h-10 rounded-md bg-[var(--accent-soft)] flex items-center justify-center shrink-0 group-hover:bg-[var(--accent)] transition-colors">
-                                    <Icon className="w-4.5 h-4.5 text-[var(--accent)] group-hover:text-white transition-colors" />
+                                    <Icon className="w-4.5 h-4.5 text-[var(--accent)] group-hover:text-[var(--accent-contrast)] transition-colors" />
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-center justify-between gap-3">

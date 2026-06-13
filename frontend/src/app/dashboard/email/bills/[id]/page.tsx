@@ -122,13 +122,7 @@ export default function BillDetailPage() {
                     <FiArrowLeft className="w-3.5 h-3.5" />
                     Back to invoices
                 </Link>
-                <div
-                    className="
-                        rounded-md p-4
-                        bg-[var(--bg-elevated)] border border-[var(--border-default)]
-                        text-[13px] text-[var(--text-muted)]
-                    "
-                >
+                <div className="ledger-panel p-4 text-[13px] text-[var(--text-muted)]">
                     Invoice not found.
                 </div>
             </div>
@@ -156,7 +150,7 @@ export default function BillDetailPage() {
 
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <span className="microtype text-[var(--text-subtle)] block">
+                    <span className="kicker block text-[var(--text-subtle)]">
                         {bill.biller_category.replace("_", " ")}
                     </span>
                     <h1 className="text-[20px] font-semibold tracking-tight text-[var(--text-primary)] mt-0.5">
@@ -187,10 +181,12 @@ export default function BillDetailPage() {
                     </span>
                 </Stat>
                 <Stat label="Due date">
-                    <span className="font-mono">{bill.due_date || "—"}</span>
+                    <span className="font-mono tabular-nums">
+                        {bill.due_date || "—"}
+                    </span>
                 </Stat>
                 <Stat label="Account">
-                    <span className="font-mono">
+                    <span className="font-mono tabular-nums">
                         {bill.account_number_last4
                             ? `****${bill.account_number_last4}`
                             : "—"}
@@ -207,25 +203,20 @@ export default function BillDetailPage() {
 
             {/* Payment metadata once paid */}
             {bill.payment_status === "paid" && (
-                <section
-                    className="
-                        rounded-md p-4
-                        bg-[var(--bg-elevated)] border border-[var(--border-default)]
-                    "
-                >
-                    <h3 className="microtype text-[var(--text-muted)] mb-2">
+                <section className="ledger-panel p-4">
+                    <h3 className="kicker text-[var(--text-muted)] mb-2">
                         Payment details
                     </h3>
                     <dl className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-[12.5px]">
                         <div>
                             <dt className="text-[var(--text-subtle)]">Paid on</dt>
-                            <dd className="font-mono text-[var(--text-primary)]">
+                            <dd className="font-mono tabular-nums text-[var(--text-primary)]">
                                 {bill.payment_date || "—"}
                             </dd>
                         </div>
                         <div>
                             <dt className="text-[var(--text-subtle)]">Reference</dt>
-                            <dd className="font-mono text-[var(--text-primary)] truncate">
+                            <dd className="font-mono tabular-nums text-[var(--text-primary)] truncate">
                                 {bill.payment_reference || "—"}
                             </dd>
                         </div>
@@ -250,7 +241,7 @@ export default function BillDetailPage() {
                         className="
                             inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px]
                             bg-[var(--accent)] text-[var(--accent-contrast)] font-medium
-                            hover:bg-[var(--accent-strong)] transition-colors
+                            hover:opacity-90 transition-opacity
                         "
                     >
                         Mark as paid
@@ -263,7 +254,7 @@ export default function BillDetailPage() {
                         disabled={sourceLoading}
                         className="
                             inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px]
-                            bg-[var(--bg-elevated)] border border-[var(--border-emphasis)]
+                            bg-[var(--bg-surface)] border border-[var(--border-default)]
                             text-[var(--text-secondary)] hover:text-[var(--text-primary)]
                             hover:bg-[var(--bg-hover)]
                             disabled:opacity-50
@@ -279,7 +270,7 @@ export default function BillDetailPage() {
                         href={`/dashboard/documents/${bill.source_document_id}`}
                         className="
                             inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px]
-                            bg-[var(--bg-elevated)] border border-[var(--border-emphasis)]
+                            bg-[var(--bg-surface)] border border-[var(--border-default)]
                             text-[var(--text-secondary)] hover:text-[var(--text-primary)]
                             hover:bg-[var(--bg-hover)]
                             transition-colors
