@@ -8,6 +8,7 @@ token once, and raises a typed ApiError the command layer can render.
 from __future__ import annotations
 
 import json
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -44,6 +45,7 @@ class ApiClient:
         tenant: bool = False,
         cross_client: bool = False,
         raw: bool = False,
+        timeout: Optional[float] = None,
     ):
         url = self.s.base_url + path
         if params:
@@ -65,8 +67,9 @@ class ApiClient:
                 headers["X-Client-Id"] = str(self.s.active_client_id)
 
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        to = self.timeout if timeout is None else timeout
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            with urllib.request.urlopen(req, timeout=to) as resp:
                 payload = resp.read()
                 if raw:
                     return payload
@@ -76,7 +79,12 @@ class ApiClient:
         except urllib.error.HTTPError as e:
             detail = _extract_detail(e)
             raise ApiError(e.code, detail) from None
+        except (TimeoutError, socket.timeout):
+            raise ApiError(0, f"request timed out after {to:.0f}s") from None
         except urllib.error.URLError as e:
+            # A connect-phase timeout arrives wrapped in URLError.
+            if isinstance(e.reason, (TimeoutError, socket.timeout)):
+                raise ApiError(0, f"request timed out after {to:.0f}s") from None
             raise ApiError(0, f"cannot reach {self.s.base_url} ({e.reason})") from None
 
     # ── auth-aware request with one refresh retry ──

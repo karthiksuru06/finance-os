@@ -353,6 +353,10 @@ def cmd_ask(args, session: Session, api: ApiClient) -> int:
         resp = api.post(
             "/api/compliance/copilot/chat",
             tenant=True,
+            # The copilot runs a multi-step tool loop against the LLM; on local
+            # CPU inference a turn can take well over a minute, so allow more
+            # than the default request timeout (matches the server LLM ceiling).
+            timeout=200,
             body={
                 "messages": [{"role": "user", "content": question}],
                 "agent": args.agent,

@@ -105,6 +105,42 @@ def test_session_roundtrip_and_perms(tmp_path, monkeypatch):
 
 # ── snippet cleaning ───────────────────────────────────────────────
 
+def test_socket_timeout_becomes_clean_api_error(monkeypatch):
+    """A slow copilot turn raises socket TimeoutError; the client must turn
+    that into an ApiError (clean message), not let it crash with a traceback."""
+    import cli.http as http
+
+    def boom(*a, **k):
+        raise TimeoutError()
+
+    monkeypatch.setattr(http.urllib.request, "urlopen", boom)
+    client = http.ApiClient(Session({"base_url": "http://x:8010"}), timeout=5)
+    with pytest.raises(http.ApiError) as ei:
+        client.get("/api/anything", auth=False, timeout=7)
+    assert "timed out" in str(ei.value).lower()
+    assert ei.value.status == 0
+
+
+def test_per_call_timeout_overrides_default(monkeypatch):
+    import cli.http as http
+
+    seen = {}
+
+    class FakeResp:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b"{}"
+
+    def fake_urlopen(req, timeout=None):
+        seen["timeout"] = timeout
+        return FakeResp()
+
+    monkeypatch.setattr(http.urllib.request, "urlopen", fake_urlopen)
+    client = http.ApiClient(Session({"base_url": "http://x:8010"}), timeout=5)
+    client.get("/api/x", auth=False, timeout=123)
+    assert seen["timeout"] == 123  # per-call override wins over the default 5
+
+
 def test_clean_snippet_strips_markup(monkeypatch):
     import cli.commands as commands
     # force colour off so highlight markers collapse to empty strings
