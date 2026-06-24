@@ -10,7 +10,7 @@ from __future__ import annotations
 import threading
 import time
 
-import requests
+import httpx
 import structlog
 
 from app.config import settings
@@ -35,7 +35,7 @@ def available() -> bool:
             return _health["ok"]
     ok = False
     try:
-        r = requests.get(f"{settings.OCR_SERVICE_URL}/health", timeout=5)
+        r = httpx.get(f"{settings.OCR_SERVICE_URL}/health", timeout=5)
         ok = r.status_code == 200 and r.json().get("status") == "ready"
     except Exception as exc:  # noqa: BLE001
         logger.warning("unlimited_ocr_health_failed", error=str(exc))
@@ -51,12 +51,12 @@ def ocr_image_bytes(image_bytes: bytes, filename: str = "page.png") -> str:
     """
     url = f"{settings.OCR_SERVICE_URL}/v1/ocr"
     try:
-        resp = requests.post(
+        resp = httpx.post(
             url,
             files={"file": (filename, image_bytes, "application/octet-stream")},
             timeout=settings.OCR_SERVICE_TIMEOUT,
         )
-    except requests.RequestException as exc:
+    except httpx.RequestError as exc:
         raise UnlimitedOCRUnavailable(f"request_failed: {exc}") from exc
 
     if resp.status_code == 503:
