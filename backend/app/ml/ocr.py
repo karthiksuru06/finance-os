@@ -102,7 +102,7 @@ def preprocess_image(image: np.ndarray) -> np.ndarray:
 _MAX_IMAGE_PIXELS = 108_000_000
 
 
-def extract_text_from_image(image_bytes: bytes) -> str:
+def _tesseract_extract_text_from_image(image_bytes: bytes) -> str:
     """Extract text from image bytes using Tesseract OCR with preprocessing."""
     try:
         nparr = np.frombuffer(image_bytes, np.uint8)
@@ -199,7 +199,7 @@ def extract_text_from_tiff(image_bytes: bytes) -> str:
         return ""
 
 
-def extract_text_from_pil_image(pil_image: Image.Image) -> str:
+def _tesseract_extract_text_from_pil_image(pil_image: Image.Image) -> str:
     """Extract text from a PIL Image object."""
     try:
         image = np.array(pil_image)
@@ -215,3 +215,46 @@ def extract_text_from_pil_image(pil_image: Image.Image) -> str:
     except Exception as e:
         logger.error("ocr_pil_extraction_failed", error=str(e))
         return ""
+
+
+# ---------------------------------------------------------------------------
+# Engine dispatch: Unlimited-OCR (vision-language model) with Tesseract fallback.
+# The public extract_* names below preserve the existing bytes/PIL -> str contract
+# so every caller (Celery task, PDF fallback, notices, compliance) is unchanged.
+# ---------------------------------------------------------------------------
+
+
+def _pil_to_png_bytes(pil_image: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    pil_image.convert("RGB").save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _ocr_via_unlimited(image_bytes: bytes) -> str:
+    """Run OCR through the Unlimited-OCR service. Fall back to Tesseract if the
+    service is unreachable (and fallback is enabled); otherwise raise so the task
+    layer retries instead of silently completing a document with no content."""
+    from app.ml import unlimited_ocr_client as uoc
+
+    try:
+        return uoc.ocr_image_bytes(image_bytes)
+    except uoc.UnlimitedOCRUnavailable as exc:
+        if settings.OCR_FALLBACK_TESSERACT and _tesseract_available():
+            logger.warning("unlimited_ocr_fallback_to_tesseract", error=str(exc))
+            return _tesseract_extract_text_from_image(image_bytes)
+        logger.critical("unlimited_ocr_unavailable_no_fallback", error=str(exc))
+        raise ExtractionEngineError("unlimited_ocr_unavailable") from exc
+
+
+def extract_text_from_image(image_bytes: bytes) -> str:
+    """Extract text from image bytes (engine selected by settings.OCR_ENGINE)."""
+    if settings.OCR_ENGINE == "unlimited":
+        return _ocr_via_unlimited(image_bytes)
+    return _tesseract_extract_text_from_image(image_bytes)
+
+
+def extract_text_from_pil_image(pil_image: Image.Image) -> str:
+    """Extract text from a PIL image (engine selected by settings.OCR_ENGINE)."""
+    if settings.OCR_ENGINE == "unlimited":
+        return _ocr_via_unlimited(_pil_to_png_bytes(pil_image))
+    return _tesseract_extract_text_from_pil_image(pil_image)

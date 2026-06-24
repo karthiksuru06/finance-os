@@ -16,7 +16,7 @@ Finance OS is multi-tenant: a CA firm (or an in-house finance team) manages many
 | **Calendar** | Statutory deadline calendar (45 pre-seeded 2026 filings), holiday-aware deadline adjustment, **.ics export** to Google/Outlook |
 | **Responses** | AI-drafted replies (BYOK) through a 4-stage Drafter → Reviewer → Legal → CFO approval chain with segregation of duties |
 | **Reports** | Penalty by authority, volume by status, response-time percentiles — all downloadable as CSV |
-| **Documents** | General document management: OCR (Tesseract), ML classification, full-text + semantic search, sharing |
+| **Documents** | General document management: OCR ([Unlimited-OCR](https://huggingface.co/baidu/Unlimited-OCR) vision-language model, Tesseract fallback), ML classification, full-text + semantic search, sharing |
 | **Search** | Hybrid retrieval: PostgreSQL FTS + pgvector embeddings fused with Reciprocal Rank Fusion; ask in plain language |
 | **AI Copilot** | 8 specialist agents (GST, Income Tax, risk, deadlines…) with a tool-calling loop over your live data; answers carry validated citations |
 | **Workflows** | If-this-then-that automation on notice events (status change, deadline proximity, risk tier) with full run history |
@@ -24,7 +24,7 @@ Finance OS is multi-tenant: a CA firm (or an in-house finance team) manages many
 | **Email center** | Gmail OAuth ingestion: regulatory senders auto-create notices, vendor invoices routed to the invoice dashboard |
 | **Admin** | Users, roles, MFA, early access, audit log, AI provider config, organization settings |
 
-**Stack:** FastAPI + SQLAlchemy + PostgreSQL 15 (pgvector) + Redis + Celery · Next.js 15 + React 19 + Tailwind · Ollama / OpenAI / Anthropic / Gemini for AI.
+**Stack:** FastAPI + SQLAlchemy + PostgreSQL 15 (pgvector) + Redis + Celery · Next.js 15 + React 19 + Tailwind · Ollama / OpenAI / Anthropic / Gemini for AI · [Unlimited-OCR](https://huggingface.co/baidu/Unlimited-OCR) VLM (host-native GPU service) for OCR, Tesseract fallback.
 
 ---
 
@@ -71,6 +71,8 @@ docker compose up -d --build
 ```
 
 Six containers come up under the `financeos` project: `db` (Postgres + pgvector), `cache` (Redis), `backend` (FastAPI), `worker` + `compliance-worker` (Celery), `frontend` (Next.js).
+
+> **OCR engine (optional, host-native).** Primary OCR uses the [Unlimited-OCR](https://huggingface.co/baidu/Unlimited-OCR) vision-language model, which needs a GPU and so runs **on the host**, not in a container — the Celery worker calls it over HTTP at `host.docker.internal:8009`. Start it from [`ocr_service/`](ocr_service/README.md) (`bash ocr_service/run.sh`). If it isn't running, OCR automatically falls back to Tesseract (`OCR_FALLBACK_TESSERACT=true`), so the stack is fully functional without a GPU.
 
 ### 3. Migrate and seed
 
@@ -155,7 +157,7 @@ Admins create client entities (name, GSTIN/PAN, industry, branding logo). Each u
 
 ### Notice lifecycle (`/dashboard/compliance`)
 1. **Intake** — create manually, upload a PDF/image at `/dashboard/compliance/notices/new`, or let Gmail ingestion auto-create from regulatory senders.
-2. **Extraction** — OCR runs in a Celery worker; the AI extraction service pulls 14 canonical fields (notice number, authority, deadlines, tax demand, GSTIN…), each with a confidence score. High-confidence extractions auto-apply; anything below the gate routes to the review queue.
+2. **Extraction** — a Celery worker calls the host-native Unlimited-OCR GPU service (Tesseract fallback) for text, then the AI extraction service pulls 14 canonical fields (notice number, authority, deadlines, tax demand, GSTIN…), each with a confidence score. High-confidence extractions auto-apply; anything below the gate routes to the review queue.
 3. **Classification + risk** — authority/type classification, then a 0–100 risk score and tier (low → critical) with factor explanations. Critical notices auto-escalate.
 4. **Work** — assign an owner, move the status through the pipeline (received → under review → response drafting → submitted → resolved), attach evidence, draft an AI response, run the approval chain.
 5. **Close** — resolution is audited; the notice drops out of exposure and deadline feeds.
@@ -176,7 +178,7 @@ Penalty exposure by authority, notice volume by status, and response-time percen
 Every consequential action (status transitions, approvals, AI calls, exports) writes an immutable audit row — a database trigger blocks UPDATE/DELETE even for the application role. AI audit rows are PII-redacted: hashes and field-key lists, never raw text.
 
 ### Documents (`/dashboard/documents`)
-General-purpose DMS: PDF/PNG/JPG/TIFF/DOCX upload returns HTTP 202 and processes asynchronously (Tesseract OCR with adaptive preprocessing, ML categorization into bills/invoices/tax forms/bank statements/receipts/tickets). Full-text indexed, shareable with per-user permissions.
+General-purpose DMS: PDF/PNG/JPG/TIFF/DOCX upload returns HTTP 202 and processes asynchronously (Unlimited-OCR vision-language model with automatic Tesseract fallback, ML categorization into bills/invoices/tax forms/bank statements/receipts/tickets). Full-text indexed, shareable with per-user permissions.
 
 ### Search (`/dashboard/search`)
 Three modes: **keyword** (PostgreSQL FTS), **semantic** (pgvector cosine over `nomic-embed-text` embeddings), **hybrid** (both, fused with Reciprocal Rank Fusion). Semantic mode finds "show-cause notice about fake invoicing" even when those words never appear in the text. One query spans notices and documents, tenancy-filtered.

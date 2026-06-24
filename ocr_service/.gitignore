@@ -1,0 +1,18 @@
+# Model weights (downloaded via setup, ~6.7 GB) — never commit
+models/
+
+# Python virtualenv (uv)
+.venv/
+
+# Parallel-download scratch dir
+.parts/
+
+# Runtime / setup logs
+*.log
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Local env overrides (commit .env.example only)
+.env

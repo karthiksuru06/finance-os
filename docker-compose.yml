@@ -87,6 +87,11 @@ services:
       # wiped on every container restart, defeating the regulatory recovery
       # contract.
       AUDIT_FAILURES_PATH: /var/log/smartdocs/audit_failures.jsonl
+      # Unlimited-OCR vision-language service (host-native GPU); falls back to Tesseract if down.
+      OCR_ENGINE: ${FINANCEOS_OCR_ENGINE:-unlimited}
+      OCR_SERVICE_URL: http://host.docker.internal:8009
+      OCR_SERVICE_TIMEOUT: ${FINANCEOS_OCR_TIMEOUT:-300}
+      OCR_FALLBACK_TESSERACT: "true"
     depends_on:
       redis:
         condition: service_healthy
@@ -142,6 +147,11 @@ services:
       # default; 180s keeps local-model copilot turns from dying mid-loop.
       LLM_TIMEOUT_SECONDS: ${FINANCEOS_LLM_TIMEOUT:-180}
       AUDIT_FAILURES_PATH: /var/log/smartdocs/audit_failures.jsonl
+      # Unlimited-OCR vision-language service (host-native GPU); falls back to Tesseract if down.
+      OCR_ENGINE: ${FINANCEOS_OCR_ENGINE:-unlimited}
+      OCR_SERVICE_URL: http://host.docker.internal:8009
+      OCR_SERVICE_TIMEOUT: ${FINANCEOS_OCR_TIMEOUT:-300}
+      OCR_FALLBACK_TESSERACT: "true"
     depends_on:
       redis:
         condition: service_healthy

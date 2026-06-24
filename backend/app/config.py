@@ -101,6 +101,13 @@ class Settings(BaseSettings):
     # Tesseract OCR
     TESSERACT_CMD: str = ""  # Leave empty for default path
 
+    # OCR engine: "unlimited" routes to the Unlimited-OCR vision-language model
+    # service (host-native GPU); "tesseract" uses the in-process Tesseract path.
+    OCR_ENGINE: str = "unlimited"  # "unlimited" | "tesseract"
+    OCR_SERVICE_URL: str = "http://host.docker.internal:8009"
+    OCR_SERVICE_TIMEOUT: int = 300  # VLM page parse can take minutes on this GPU
+    OCR_FALLBACK_TESSERACT: bool = True  # fall back if the service is unreachable
+
     # LLM Extraction (Phase 5)
     LLM_PROVIDER: str = "local"  # "ollama", "gemini", "anthropic", "openai", or "local"
     OLLAMA_BASE_URL: str = "http://localhost:11434"

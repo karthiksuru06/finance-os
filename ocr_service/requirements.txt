@@ -1,0 +1,16 @@
+# Unlimited-OCR service deps (torch/torchvision installed separately from the CUDA index — see setup_env.sh)
+transformers==4.57.1
+accelerate>=1.2.0
+bitsandbytes>=0.46.0      # 4-bit NF4 quantization to fit the 4 GB RTX 2050
+Pillow==12.1.1
+einops==0.8.2             # required by deepencoder.py (vision tower)
+addict==2.4.0             # required by modeling_unlimitedocr.py
+easydict==1.13            # required by deepencoder.py
+matplotlib>=3.8           # imported by modeling_unlimitedocr.py (box-overlay render); check_imports requires it present
+numpy
+tqdm
+requests
+pymupdf==1.27.2.2         # PDF -> page images for standalone /ocr/pdf use
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9   # multipart file uploads
