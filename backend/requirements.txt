@@ -49,7 +49,7 @@ lxml==6.1.0
 # email path on the existing Resend SMTP integration.
 APScheduler==3.11.2
 twilio==9.4.4
-holidays==0.61
+holidays==0.99
 
 # Phase 15 — Gmail MCP Integration (FastMCP server, Gmail API client,
 # google-auth-oauthlib for web OAuth flow). google-auth pulled transitively.
