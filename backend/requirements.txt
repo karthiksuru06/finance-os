@@ -42,7 +42,7 @@ Babel==2.16.0
 
 # Phase 10 — SEBI / RBI training data scrapers (datasets/scrape_*.py)
 beautifulsoup4==4.12.3
-lxml==6.1.0
+lxml==6.1.1
 
 # Phase 11 — alert pipeline (APScheduler durable scheduler, Twilio SMS adapter,
 # Indian holiday calendar). SendGrid migration deferred to v2.1 — keeps v2.0
