@@ -103,7 +103,7 @@ jobs:
       - name: Build backend image
         run: docker build -t financeos-backend:scan ./backend
       - name: Scan backend image with Trivy
-        uses: aquasecurity/trivy-action@0.35.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: financeos-backend:scan
           format: table
