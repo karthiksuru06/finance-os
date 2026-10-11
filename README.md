@@ -291,9 +291,3 @@ Historical engineering logs and audit reports live under [`docs/status/`](docs/s
 
 ---
 
-## Team
-
-**Sravan** (10srav) — Development Lead
-**Jyothika** — core member
-
-Built for **Product Labs, IIIT Hyderabad**.
