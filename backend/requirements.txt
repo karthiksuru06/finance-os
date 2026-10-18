@@ -111,4 +111,4 @@ pytest==9.0.3
 #     `pip install` (strict resolver, e.g. Docker build) refuses to install them
 #     alongside pytest==9.0.3 (ResolutionImpossible).
 # 1.3.0 is the first release that declares `pytest<10,>=8.2` and works.
-pytest-asyncio>=1.3,<2.0
+pytest-asyncio>=1.4.0,<2.0
